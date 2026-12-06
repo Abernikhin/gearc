@@ -1,0 +1,44 @@
+#ifndef B7A3FC75_7CF5_43A1_B4BD_1CC8B443364A
+#define B7A3FC75_7CF5_43A1_B4BD_1CC8B443364A
+
+enum TokenType
+{
+    TokenName,
+    TokenNumber,
+
+    TokenOpen,
+    TokenClose,
+    TokenBegin,
+    TokenEnd,
+
+    TokenAssign,
+
+    TokenColon,
+    TokenSemicolon,
+
+    TokenDef,
+    TokenLet,
+    TokenRet
+};
+
+struct range
+{
+    int index, start, end;
+    range(int, int, int);
+    range(int, int);
+    range(int);
+    range();
+    bool operator==(range);
+    bool empty();
+    void operator++();
+};
+
+struct token
+{
+    token(TokenType, range);
+
+    TokenType type;
+    range value;
+};
+
+#endif /* B7A3FC75_7CF5_43A1_B4BD_1CC8B443364A */

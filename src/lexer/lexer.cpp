@@ -1,0 +1,113 @@
+#include <algorithm>
+#include <cctype>
+#include <unit.h>
+
+using namespace std;
+
+string unit::rangeToString(range r)
+{
+    string result = this->lines[r.index].substr(r.start, r.end - r.start);
+    return result;
+}
+
+void unit::appendToken(range r)
+{
+    string s = this->rangeToString(r);
+    if (s == "def")
+        this->tokens.push_back(token(TokenDef, r));
+    else if (s == "let")
+        this->tokens.push_back(token(TokenLet, r));
+    else if (s == "return")
+        this->tokens.push_back(token(TokenRet, r));
+    else if (!s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c)
+                                       { return std::isdigit(c); }))
+        this->tokens.push_back(token(TokenNumber, r));
+    else
+        this->tokens.push_back(token(TokenName, r));
+}
+
+void unit::tokenize()
+{
+    range buffer = range(this->current);
+    for (int i = 0; i < this->lines[this->current].length(); i++)
+    {
+        char c = this->lines[this->current][i];
+        if (isspace(c))
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            continue;
+        }
+        if (c == '(')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenOpen, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == ')')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenClose, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == '{')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenBegin, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == '}')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenEnd, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == ':')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenColon, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == ';')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenSemicolon, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == '=')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenAssign, range(this->current, i, i + 1)));
+            continue;
+        }
+        else
+        {
+            ++buffer;
+        }
+    }
+    if (!buffer.empty())
+        this->appendToken(buffer);
+    this->current++;
+}

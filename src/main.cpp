@@ -1,5 +1,4 @@
-#include "colors.h"
-#include <iostream>
+#include "unit.h"
 
 using namespace std;
 
@@ -12,8 +11,10 @@ int main(int argc, char **argv)
         string input = argv[i];
         string output = "a.out";
 
-        cout << Color::GREEN << "[compile] " << Color::RESET << input << " >> "
-             << output << endl;
+        unit u(input, output);
+        
+        u.compile();
+        u.log(LogModes::Tokens);
 
         i++;
     }
