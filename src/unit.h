@@ -6,6 +6,8 @@
 
 #include "lexer/lexing.h"
 
+#include "parser/parsing.h"
+
 enum LogModes
 {
     Tokens,
@@ -29,6 +31,10 @@ class unit
 
     std::vector<token> tokens;
     void tokenize();
+
+    std::vector<global> tree;
+    void parse();
+
     void appendToken(range);
     std::string rangeToString(range);
 };
