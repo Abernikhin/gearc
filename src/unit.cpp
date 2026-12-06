@@ -15,7 +15,7 @@ unit::unit(std::string input, std::string output)
     if (!in.is_open())
     {
         this->error = true;
-        cout << Color::RED << "[failure] " << Color::RESET << "open file - "
+        cout << Color::RED << "[  failure] " << Color::RESET << "open file - "
              << input << endl;
         return;
     }
@@ -39,24 +39,129 @@ void unit::log(LogModes m)
                  << endl;
         }
     }
+    else if (m == LogModes::Tree)
+    {
+        const auto logNode =
+            [this](const node &n, const string &indent, auto &&logNodeRef) -> void
+        {
+            const char *type = "unknown";
+            switch (n.type)
+            {
+            case NodeType::Factor:
+                type = "Factor";
+                break;
+            case NodeType::Unary:
+                type = "Unary";
+                break;
+            case NodeType::Binary:
+                type = "Binary";
+                break;
+            }
+
+            cout << indent << type << ": ";
+            if (n.value.empty())
+                cout << "<empty>";
+            else
+                cout << this->rangeToString(n.value);
+            cout << endl;
+
+            if (n.childs.empty())
+            {
+                cout << indent << "  children: <empty>" << endl;
+                return;
+            }
+
+            for (const node &child : n.childs)
+                logNodeRef(child, indent + "  ", logNodeRef);
+        };
+
+        cout << "Tree:" << endl;
+        if (this->tree.empty())
+        {
+            cout << "  <empty>" << endl;
+            return;
+        }
+
+        for (int i = 0; i < static_cast<int>(this->tree.size()); i++)
+        {
+            const function &f = this->tree[i];
+
+            cout << "  Function:" << endl;
+            cout << "    name: "
+                 << (f.name.empty() ? "<empty>" : this->rangeToString(f.name))
+                 << endl;
+
+            cout << "    dtype:" << endl;
+            logNode(f.dtype, "      ", logNode);
+
+            cout << "    args:";
+            if (f.args.empty())
+            {
+                cout << " <empty>";
+            }
+            else
+            {
+                for (int j = 0; j < static_cast<int>(f.args.size()); j++)
+                {
+                    cout << endl
+                         << "      " << j << ": "
+                         << (f.args[j].name.empty()
+                                 ? "<empty>"
+                                 : this->rangeToString(f.args[j].name));
+                    cout << endl << "        type:" << endl;
+                    logNode(f.args[j].type, "          ", logNode);
+                }
+            }
+            cout << endl;
+
+            cout << "    body:";
+            if (f.body.empty())
+            {
+                cout << " <empty>";
+            }
+            else
+            {
+                for (int j = 0; j < static_cast<int>(f.body.size()); j++)
+                    cout << endl
+                         << "      " << j << ": "
+                         << (f.body[j].type == StmtLet ? "let" : "return");
+            }
+            cout << endl;
+        }
+    }
 }
 
 void unit::compile()
 {
+    if (this->error)
+        return;
+
     cout << Color::CYAN << "[compiling] " << Color::RESET << input << endl;
 
-    if (this->error)
-        return;
-    cout << Color::BLUE << "[   lexing] " << Color::RESET;
     while (this->current < static_cast<int>(this->lines.size()))
         this->tokenize();
-    cout << Color::GREEN << "passed" << Color::RESET << endl;
+    cout << Color::BLUE << "[   lexing] " << Color::RESET;
+
     if (this->error)
+    {
+        cout << Color::RED << "failure" << Color::RESET << endl << endl;
         return;
-    cout << Color::BLUE << "[  parsing] " << Color::RESET;
+    }
+
+    cout << Color::GREEN << "passed" << Color::RESET << endl;
+
     this->parse();
+    cout << Color::BLUE << "[  parsing] " << Color::RESET;
+
+    if (this->error)
+    {
+        cout << Color::RED << "failure" << Color::RESET << endl << endl;
+        return;
+    }
+
     cout << Color::GREEN << "passed" << Color::RESET << endl;
 
     cout << Color::GREEN << "[  compile] " << Color::RESET << input << " >> "
-         << output << endl << endl;
+         << output << endl
+         << endl;
 }

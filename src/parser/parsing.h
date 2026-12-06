@@ -14,41 +14,12 @@ enum NodeType
 struct node
 {
     node(NodeType);
+    node();
     ~node();
 
     NodeType type;
-};
-
-enum FactorTypes
-{
-    FactorName,
-    FactorNumber
-};
-
-struct factor : public node
-{
-    factor(FactorTypes t, range v);
-    factor(FactorTypes);
-    ~factor();
-
-    FactorTypes mode;
-
     range value;
-};
-
-enum UnaryTypes
-{
-    UnaryAnd,
-};
-
-struct unary : public node
-{
-    unary(UnaryTypes);
-    ~unary();
-
-    UnaryTypes mode;
-
-    node *child;
+    std::vector<node> childs;
 };
 
 enum StmtTypes
@@ -69,7 +40,7 @@ struct Return : public statement
 {
     Return();
     ~Return();
-    node *value;
+    node value;
 };
 
 struct let : public statement
@@ -77,8 +48,8 @@ struct let : public statement
     let();
     ~let();
     range name;
-    node *dtype;
-    node *value;
+    node dtype;
+    node value;
 };
 
 enum GlobalTypes
@@ -88,7 +59,7 @@ enum GlobalTypes
 
 struct global
 {
-    global();
+    global(GlobalTypes);
     ~global();
 
     GlobalTypes type;
@@ -96,9 +67,10 @@ struct global
 
 struct argument
 {
-    argument(range, node*);
+    argument(range, node);
+    ~argument();
     range name;
-    node *type;
+    node type;
 };
 
 struct function : public global
@@ -107,11 +79,11 @@ struct function : public global
     ~function();
 
     range name;
-    node *dtype;
+    node dtype;
     std::vector<argument> args;
     std::vector<statement> body;
 
-    void appendArgument(range, node*);
+    void appendArgument(range, node);
     void appendStatement(statement);
 };
 

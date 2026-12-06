@@ -42,7 +42,7 @@ bool range::operator==(range r)
 
 void range::operator++() { this->end++; }
 
-bool range::empty() {
+bool range::empty() const {
     if(this->end - this->start > 0) return false;
     return true;
 }

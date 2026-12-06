@@ -25,18 +25,25 @@ class unit
   private:
     bool error = false;
     std::string input, output;
-    
+
     std::vector<std::string> lines;
     int current = 0;
 
     std::vector<token> tokens;
     void tokenize();
 
-    std::vector<global> tree;
+    token *peek, *next;
+    int i = 0;
+    std::vector<function> tree;
     void parse();
 
     void appendToken(range);
     std::string rangeToString(range);
+
+    bool rangeCompare(range, std::string);
+    void peekToken(int);
+    void appendNode(function);
+    node parseType();
 };
 
 #endif /* EECECE5D_CBC6_4065_A658_A03D1F41E112 */

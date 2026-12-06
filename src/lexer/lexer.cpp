@@ -6,6 +6,10 @@ using namespace std;
 
 string unit::rangeToString(range r)
 {
+    if (r.index < 0 || r.index >= static_cast<int>(this->lines.size()) ||
+        r.start < 0 || r.end < r.start)
+        return "<empty>";
+
     string result = this->lines[r.index].substr(r.start, r.end - r.start);
     return result;
 }
@@ -91,6 +95,15 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenSemicolon, range(this->current, i, i + 1)));
+            continue;
+        }
+        if (c == ',')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+            this->tokens.push_back(
+                token(TokenComma, range(this->current, i, i + 1)));
             continue;
         }
         if (c == '=')

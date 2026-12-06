@@ -1,1 +1,2 @@
 def main(argc:i32):i32{let z:i32 = 0;return 0;}
+def add(x, y : i32) : i32;
