@@ -19,6 +19,7 @@ class unit
 {
   public:
     unit(std::string, std::string);
+    ~unit();
     void compile();
     void log(LogModes);
 
@@ -44,6 +45,8 @@ class unit
     void peekToken(int);
     void appendNode(function);
     node parseType();
+    statement* parseBlock();
+    node parseExpression();
 };
 
 #endif /* EECECE5D_CBC6_4065_A658_A03D1F41E112 */

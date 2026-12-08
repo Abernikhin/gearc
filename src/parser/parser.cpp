@@ -40,6 +40,42 @@ node unit::parseType()
     return n;
 }
 
+statement* unit::parseBlock() {
+    statement* s = nullptr;
+    
+    if(this->peek->type == TokenRet) {
+        ret* r = new ret;
+        this->peekToken(1);
+        r->value = parseExpression();
+        s = r;
+        s->type = StmtReturn;
+    }
+
+    else if (this->peek->type == TokenLet)
+    {
+        if(this->next->type != TokenName) {
+            return nullptr;
+        }
+        let *l = new let;
+        this->peekToken(1);
+        l->name = this->peek->value;
+        if(this->next->type == TokenColon) {
+            this->peekToken(2);
+            l->dtype = this->parseType();
+        }
+        if(this->next->type == TokenAssign) {
+            this->peekToken(2);
+            l->value = this->parseExpression();
+            this->peekToken(1);
+        }
+        s = l;
+        s->type = StmtLet;
+    }
+    
+    
+    return s;
+}
+
 void unit::parse()
 {
     this->peekToken(0);
@@ -89,6 +125,11 @@ void unit::parse()
                                 f.appendArgument(names[j], type);
                             }
                             peekToken(1);
+                            if (this->peek->type == TokenComma)
+                            {
+                                names.clear();
+                                peekToken(1);
+                            }
                         }
                     }
                 }
@@ -100,8 +141,15 @@ void unit::parse()
                 f.dtype = this->parseType();
                 this->peekToken(1);
             }
-            else
+
+            if (this->peek->type == TokenBegin)
             {
+                this->peekToken(1);
+                while (this->peek->type != TokenEnd)
+                {
+                    f.appendStatement(this->parseBlock());
+                    this->peekToken(1);
+                }
             }
 
             appendNode(f);

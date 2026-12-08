@@ -44,6 +44,12 @@ void unit::log(LogModes m)
         const auto logNode =
             [this](const node &n, const string &indent, auto &&logNodeRef) -> void
         {
+            if (n.value.empty() && n.childs.empty())
+            {
+                cout << indent << "<empty>" << endl;
+                return;
+            }
+
             const char *type = "unknown";
             switch (n.type)
             {
@@ -122,9 +128,44 @@ void unit::log(LogModes m)
             else
             {
                 for (int j = 0; j < static_cast<int>(f.body.size()); j++)
-                    cout << endl
-                         << "      " << j << ": "
-                         << (f.body[j].type == StmtLet ? "let" : "return");
+                {
+                    cout << endl << "      " << j << ": ";
+                    const statement *s = f.body[j];
+                    if (s == nullptr)
+                    {
+                        cout << "<null statement>" << endl;
+                        continue;
+                    }
+
+                    switch (s->type)
+                    {
+                    case StmtLet:
+                    {
+                        const let &stmt = static_cast<const let &>(*s);
+                        cout << "let" << endl
+                             << "        name: "
+                             << (stmt.name.empty()
+                                     ? "<empty>"
+                                     : this->rangeToString(stmt.name))
+                             << endl
+                             << "        dtype:" << endl;
+                        logNode(stmt.dtype, "          ", logNode);
+                        cout << "        value:" << endl;
+                        logNode(stmt.value, "          ", logNode);
+                        break;
+                    }
+                    case StmtReturn:
+                    {
+                        const ret &stmt = static_cast<const ret &>(*s);
+                        cout << "return" << endl << "        value:" << endl;
+                        logNode(stmt.value, "          ", logNode);
+                        break;
+                    }
+                    default:
+                        cout << "<unknown statement>" << endl;
+                        break;
+                    }
+                }
             }
             cout << endl;
         }
@@ -164,4 +205,12 @@ void unit::compile()
     cout << Color::GREEN << "[  compile] " << Color::RESET << input << " >> "
          << output << endl
          << endl;
+}
+
+unit::~unit()
+{
+    for (int i = 0; i < this->tree.size(); i++)
+    {
+        this->tree[i].free();
+    }
 }

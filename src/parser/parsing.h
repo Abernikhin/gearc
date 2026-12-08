@@ -2,6 +2,7 @@
 #define BFB19002_91BC_43DE_8BA1_ED48A5485169
 
 #include "lexer/lexing.h"
+#include <variant>
 #include <vector>
 
 enum NodeType
@@ -30,26 +31,23 @@ enum StmtTypes
 
 struct statement
 {
-    statement(StmtTypes);
-    ~statement();
-
     StmtTypes type;
+    virtual ~statement() = default;
 };
 
-struct Return : public statement
+struct let : statement
 {
-    Return();
-    ~Return();
-    node value;
-};
-
-struct let : public statement
-{
-    let();
-    ~let();
     range name;
     node dtype;
     node value;
+    ~let() = default;
+};
+
+struct ret : statement
+{
+
+    node value;
+    ~ret() = default;
 };
 
 enum GlobalTypes
@@ -77,14 +75,15 @@ struct function : public global
 {
     function();
     ~function();
+    void free();
 
     range name;
     node dtype;
     std::vector<argument> args;
-    std::vector<statement> body;
+    std::vector<statement*> body;
 
     void appendArgument(range, node);
-    void appendStatement(statement);
+    void appendStatement(statement*);
 };
 
 #endif /* BFB19002_91BC_43DE_8BA1_ED48A5485169 */
