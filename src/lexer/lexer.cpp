@@ -115,6 +115,24 @@ void unit::tokenize()
                 token(TokenAssign, range(this->current, i, i + 1)));
             continue;
         }
+        if (c == '+' || c == '-' || c == '*' || c == '/')
+        {
+            if (!buffer.empty())
+                this->appendToken(buffer);
+            buffer = range(this->current, i + 1);
+
+            TokenType type = TokenPlus;
+            if (c == '-')
+                type = TokenMinus;
+            else if (c == '*')
+                type = TokenMultiply;
+            else if (c == '/')
+                type = TokenDivide;
+
+            this->tokens.push_back(
+                token(type, range(this->current, i, i + 1)));
+            continue;
+        }
         else
         {
             ++buffer;

@@ -17,14 +17,17 @@ void unit::appendNode(function f) { this->tree.push_back(f); }
 void unit::peekToken(int step)
 {
     this->i += step;
-    if (this->i + 1 < this->tokens.size())
+    if (this->i < 0 || this->i >= static_cast<int>(this->tokens.size()))
     {
-        this->peek = &this->tokens[this->i];
-        if (this->i + 1 < this->tokens.size())
-            this->next = &this->tokens[this->i + 1];
-        else
-            this->next = &this->tokens[this->i];
+        this->peek = nullptr;
+        this->next = nullptr;
+        return;
     }
+
+    this->peek = &this->tokens[this->i];
+    this->next = this->i + 1 < static_cast<int>(this->tokens.size())
+                     ? &this->tokens[this->i + 1]
+                     : nullptr;
 }
 
 node unit::parseType()
@@ -40,11 +43,13 @@ node unit::parseType()
     return n;
 }
 
-statement* unit::parseBlock() {
-    statement* s = nullptr;
-    
-    if(this->peek->type == TokenRet) {
-        ret* r = new ret;
+statement *unit::parseBlock()
+{
+    statement *s = nullptr;
+
+    if (this->peek->type == TokenRet)
+    {
+        ret *r = new ret;
         this->peekToken(1);
         r->value = parseExpression();
         s = r;
@@ -53,26 +58,27 @@ statement* unit::parseBlock() {
 
     else if (this->peek->type == TokenLet)
     {
-        if(this->next->type != TokenName) {
+        if (this->next->type != TokenName)
+        {
             return nullptr;
         }
         let *l = new let;
         this->peekToken(1);
         l->name = this->peek->value;
-        if(this->next->type == TokenColon) {
+        if (this->next->type == TokenColon)
+        {
             this->peekToken(2);
             l->dtype = this->parseType();
         }
-        if(this->next->type == TokenAssign) {
+        if (this->next->type == TokenAssign)
+        {
             this->peekToken(2);
             l->value = this->parseExpression();
-            this->peekToken(1);
         }
         s = l;
         s->type = StmtLet;
     }
-    
-    
+
     return s;
 }
 
@@ -86,12 +92,14 @@ void unit::parse()
             function f;
             if (this->next->type != TokenName)
             {
-                cout << this->lines[this->next->value.index] << endl;
+                cout << Color::BLUE << this->lines[this->next->value.index] << Color::RESET << endl;
                 for (int i = 0; i < this->next->value.start; i++)
                     cout << ' ';
+                cout << Color::RED;
                 for (int i = this->next->value.start; i < this->next->value.end;
                      i++)
                     cout << '^';
+                cout << Color::RESET;
 
                 cout << endl
                      << "wrong name for function: '"
@@ -145,10 +153,16 @@ void unit::parse()
             if (this->peek->type == TokenBegin)
             {
                 this->peekToken(1);
-                while (this->peek->type != TokenEnd)
+                while (this->peek != nullptr &&
+                       this->peek->type != TokenEnd)
                 {
                     f.appendStatement(this->parseBlock());
                     this->peekToken(1);
+                }
+                if (this->peek == nullptr)
+                {
+                    this->error = true;
+                    return;
                 }
             }
 

@@ -20,7 +20,12 @@ enum TokenType
 
     TokenDef,
     TokenLet,
-    TokenRet
+    TokenRet,
+
+    TokenPlus,
+    TokenMinus,
+    TokenMultiply,
+    TokenDivide
 };
 
 struct range

@@ -62,6 +62,9 @@ void unit::log(LogModes m)
             case NodeType::Binary:
                 type = "Binary";
                 break;
+            case NodeType::Call:
+                type = "Call";
+                break;
             }
 
             cout << indent << type << ": ";

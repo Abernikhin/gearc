@@ -9,7 +9,8 @@ enum NodeType
 {
     Factor,
     Unary,
-    Binary
+    Binary,
+    Call
 };
 
 struct node

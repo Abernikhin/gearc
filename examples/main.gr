@@ -1,3 +1,8 @@
-def main(argc:i32):i32{let z:i32 = 0;return z;}
-def add(x, y : i32, z: i64) : i32;
-def int : i32;
+def main(argc: i32) : i32 {
+    let res = dump();
+    return sub(2, 2);
+}
+
+def sub(x, y : i32) : i32 {
+    return x - y;
+}
