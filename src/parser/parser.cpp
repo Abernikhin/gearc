@@ -60,7 +60,42 @@ statement *unit::parseBlock()
     {
         if (this->next->type != TokenName)
         {
-            return nullptr;
+            {
+                cout << Color::CYAN << "line " << this->next->value.index + 1 << ": "
+                     << Color::RESET << endl;
+
+                cout << "|\t" << Color::BLUE;
+                for (int i = 0; i < this->next->value.start; i++)
+                    cout << this->lines[this->next->value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int i = this->next->value.start; i < this->next->value.end;
+                     i++)
+                    cout << this->lines[this->next->value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int i = this->next->value.end; i < this->lines[this->next->value.index].length(); i++)
+                    cout << this->lines[this->next->value.index][i];
+                cout << Color::RESET << endl;
+
+                cout << "|\t";
+                for (int i = 0; i < this->next->value.start; i++)
+                    cout << ' ';
+
+                cout << Color::RED;
+                for (int i = this->next->value.start; i < this->next->value.end;
+                     i++)
+                    cout << '^';
+                cout << Color::RESET;
+
+                cout << endl
+                     << "wrong name for variable: '"
+                     << this->rangeToString(this->next->value) << '\'' << endl;
+                this->error = true;
+                return nullptr;
+            }
         }
         let *l = new let;
         this->peekToken(1);
@@ -79,6 +114,14 @@ statement *unit::parseBlock()
         s->type = StmtLet;
     }
 
+    else
+    {
+        expr *e = new expr;
+        e->value = this->parseExpression();
+        s = e;
+        s->type = StmtExpr;
+    }
+
     return s;
 }
 
@@ -92,9 +135,29 @@ void unit::parse()
             function f;
             if (this->next->type != TokenName)
             {
-                cout << Color::BLUE << this->lines[this->next->value.index] << Color::RESET << endl;
+                cout << Color::CYAN << "line " << this->next->value.index + 1 << ": "
+                     << Color::RESET << endl;
+
+                cout << "|\t" << Color::BLUE;
+                for (int i = 0; i < this->next->value.start; i++)
+                    cout << this->lines[this->next->value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int i = this->next->value.start; i < this->next->value.end;
+                     i++)
+                    cout << this->lines[this->next->value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int i = this->next->value.end; i < this->lines[this->next->value.index].length(); i++)
+                    cout << this->lines[this->next->value.index][i];
+                cout << Color::RESET << endl;
+
+                cout << "|\t";
                 for (int i = 0; i < this->next->value.start; i++)
                     cout << ' ';
+
                 cout << Color::RED;
                 for (int i = this->next->value.start; i < this->next->value.end;
                      i++)
@@ -153,8 +216,7 @@ void unit::parse()
             if (this->peek->type == TokenBegin)
             {
                 this->peekToken(1);
-                while (this->peek != nullptr &&
-                       this->peek->type != TokenEnd)
+                while (this->peek != nullptr && this->peek->type != TokenEnd)
                 {
                     f.appendStatement(this->parseBlock());
                     this->peekToken(1);

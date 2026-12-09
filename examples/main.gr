@@ -1,8 +1,14 @@
 def main(argc: i32) : i32 {
-    let res = dump();
+    let 1 = dump();
+    exit(res);
+    let 127439 : i64;
     return sub(2, 2);
 }
 
 def sub(x, y : i32) : i32 {
     return x - y;
+}
+
+def 01() : i32 {
+    return 1;
 }

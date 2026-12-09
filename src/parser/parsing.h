@@ -27,7 +27,8 @@ struct node
 enum StmtTypes
 {
     StmtLet,
-    StmtReturn
+    StmtReturn,
+    StmtExpr
 };
 
 struct statement
@@ -49,6 +50,12 @@ struct ret : statement
 
     node value;
     ~ret() = default;
+};
+
+struct expr : statement
+{
+    node value;
+    ~expr() = default;
 };
 
 enum GlobalTypes

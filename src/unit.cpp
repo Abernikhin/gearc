@@ -164,6 +164,13 @@ void unit::log(LogModes m)
                         logNode(stmt.value, "          ", logNode);
                         break;
                     }
+                    case StmtExpr:
+                    {
+                        const expr &stmt = static_cast<const expr &>(*s);
+                        cout << "expression:" << endl;
+                        logNode(stmt.value, "        ", logNode);
+                        break;
+                    }
                     default:
                         cout << "<unknown statement>" << endl;
                         break;
