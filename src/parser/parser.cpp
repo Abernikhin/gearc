@@ -43,7 +43,13 @@ node unit::parseType()
     return n;
 }
 
-statement *unit::parseBlock()
+void unit::fileErrorMessage()
+{
+    cout << Color::CYAN << this->input << ':' << this->next->value.index + 1
+         << Color::RESET << endl;
+}
+
+statement *unit::parseBlock(int index)
 {
     statement *s = nullptr;
 
@@ -61,9 +67,11 @@ statement *unit::parseBlock()
         if (this->next->type != TokenName)
         {
             {
-                cout << Color::CYAN << "line " << this->next->value.index + 1 << ": "
-                     << Color::RESET << endl;
+                this->fileErrorMessage();
 
+                cout << "|\t" << Color::BLUE;
+                cout << this->lines[index];
+                cout << Color::RESET << endl;
                 cout << "|\t" << Color::BLUE;
                 for (int i = 0; i < this->next->value.start; i++)
                     cout << this->lines[this->next->value.index][i];
@@ -76,7 +84,8 @@ statement *unit::parseBlock()
                 cout << Color::RESET;
 
                 cout << Color::BLUE;
-                for (int i = this->next->value.end; i < this->lines[this->next->value.index].length(); i++)
+                for (int i = this->next->value.end;
+                     i < this->lines[this->next->value.index].length(); i++)
                     cout << this->lines[this->next->value.index][i];
                 cout << Color::RESET << endl;
 
@@ -135,8 +144,7 @@ void unit::parse()
             function f;
             if (this->next->type != TokenName)
             {
-                cout << Color::CYAN << "line " << this->next->value.index + 1 << ": "
-                     << Color::RESET << endl;
+                this->fileErrorMessage();
 
                 cout << "|\t" << Color::BLUE;
                 for (int i = 0; i < this->next->value.start; i++)
@@ -150,7 +158,8 @@ void unit::parse()
                 cout << Color::RESET;
 
                 cout << Color::BLUE;
-                for (int i = this->next->value.end; i < this->lines[this->next->value.index].length(); i++)
+                for (int i = this->next->value.end;
+                     i < this->lines[this->next->value.index].length(); i++)
                     cout << this->lines[this->next->value.index][i];
                 cout << Color::RESET << endl;
 
@@ -218,7 +227,7 @@ void unit::parse()
                 this->peekToken(1);
                 while (this->peek != nullptr && this->peek->type != TokenEnd)
                 {
-                    f.appendStatement(this->parseBlock());
+                    f.appendStatement(this->parseBlock(f.name.index));
                     this->peekToken(1);
                 }
                 if (this->peek == nullptr)

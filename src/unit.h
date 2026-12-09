@@ -45,8 +45,9 @@ class unit
     void peekToken(int);
     void appendNode(function);
     node parseType();
-    statement* parseBlock();
+    statement* parseBlock(int);
     node parseExpression();
+    void fileErrorMessage();
 };
 
 #endif /* EECECE5D_CBC6_4065_A658_A03D1F41E112 */
