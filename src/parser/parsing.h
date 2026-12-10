@@ -19,6 +19,7 @@ struct node
     ~node();
 
     NodeType type;
+    TokenType srcType;
     range value;
     std::vector<node> childs;
 };

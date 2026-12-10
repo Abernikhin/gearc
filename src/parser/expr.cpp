@@ -62,6 +62,7 @@ node unit::parseExpression()
                 return result;
             }
             node result(Factor);
+            result.srcType = this->peek->type;
             result.value = this->peek->value;
             this->peekToken(1);
             return result;

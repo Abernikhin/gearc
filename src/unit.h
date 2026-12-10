@@ -23,6 +23,7 @@ class unit
     unit(std::string, std::string);
     ~unit();
     void compile();
+    bool compare(range, range);
     void log(LogModes);
 
   private:
@@ -54,6 +55,9 @@ class unit
     statement *parseBlock(int);
     node parseExpression();
     void fileErrorMessage();
+
+    bool aScope(std::vector<statement*>, GScope*, int);
+    int eScope(node, GScope*);
 };
 
 #endif /* EECECE5D_CBC6_4065_A658_A03D1F41E112 */

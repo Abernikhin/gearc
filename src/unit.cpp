@@ -196,6 +196,9 @@ void unit::log(LogModes m)
                  << (entry.name.empty() ? "<empty>"
                                         : this->rangeToString(entry.name))
                  << endl
+                 << "    isFunction: "
+                 << (entry.isFunction ? "true" : "false")
+                 << endl
                  << "    type: ";
 
             if (entry.type.index < 0 ||
@@ -264,4 +267,8 @@ unit::~unit()
     {
         this->tree[i].free();
     }
+}
+
+bool unit::compare(range s1, range s0) {
+    return rangeToString(s1) == rangeToString(s0);
 }

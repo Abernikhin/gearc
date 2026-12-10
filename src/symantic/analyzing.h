@@ -6,6 +6,8 @@
 #include <string>
 #include <vector>
 
+class unit;
+
 struct TypeTable
 {
     std::vector<std::string> types = {"void", "i8",  "i16", "i32", "i64",
@@ -13,6 +15,7 @@ struct TypeTable
     bool realType(std::string);
     void append(std::string);
     int getTypeId(std::string);
+    bool compare(int, int);
 };
 
 struct sType
@@ -36,11 +39,13 @@ struct GScope
 {
     std::vector<symbol> symbols;
     void append(symbol);
+    virtual int find(range, unit*);
 };
 
 struct scope : GScope
 {
     GScope *parent;
+    int find(range, unit*);
 };
 
 #endif /* C4E7B14E_1008_4260_999E_C34A7A513AEA */
