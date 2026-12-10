@@ -1,0 +1,46 @@
+#ifndef C4E7B14E_1008_4260_999E_C34A7A513AEA
+#define C4E7B14E_1008_4260_999E_C34A7A513AEA
+
+#include <lexer/lexing.h>
+#include <parser/parsing.h>
+#include <string>
+#include <vector>
+
+struct TypeTable
+{
+    std::vector<std::string> types = {"void", "i8",  "i16", "i32", "i64",
+                                      "f16",  "f32", "f64", "c8",  "bool"};
+    bool realType(std::string);
+    void append(std::string);
+    int getTypeId(std::string);
+};
+
+struct sType
+{
+    int index = 0;
+    sType(int);
+
+    sType() : index(0) {}
+};
+
+struct symbol
+{
+    range name;
+    bool isFunction = false;
+    sType type;
+    symbol(sType, range);
+    symbol(sType, range, bool);
+};
+
+struct GScope
+{
+    std::vector<symbol> symbols;
+    void append(symbol);
+};
+
+struct scope : GScope
+{
+    GScope *parent;
+};
+
+#endif /* C4E7B14E_1008_4260_999E_C34A7A513AEA */

@@ -8,6 +8,8 @@
 
 #include "parser/parsing.h"
 
+#include "symantic/analyzing.h"
+
 enum LogModes
 {
     Tokens,
@@ -38,6 +40,10 @@ class unit
     std::vector<function> tree;
     void parse();
 
+    TypeTable types;
+    GScope globals;
+    void analyze();
+
     void appendToken(range);
     std::string rangeToString(range);
 
@@ -45,7 +51,7 @@ class unit
     void peekToken(int);
     void appendNode(function);
     node parseType();
-    statement* parseBlock(int);
+    statement *parseBlock(int);
     node parseExpression();
     void fileErrorMessage();
 };

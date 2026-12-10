@@ -180,6 +180,36 @@ void unit::log(LogModes m)
             cout << endl;
         }
     }
+    else if (m == LogModes::Symbols)
+    {
+        cout << "Symbols:" << endl;
+        if (this->globals.symbols.empty())
+        {
+            cout << "  <empty>" << endl;
+            return;
+        }
+
+        for (const symbol &entry : this->globals.symbols)
+        {
+            cout << "  " << (entry.isFunction ? "function" : "variable")
+                 << " "
+                 << (entry.name.empty() ? "<empty>"
+                                        : this->rangeToString(entry.name))
+                 << endl
+                 << "    type: ";
+
+            if (entry.type.index < 0 ||
+                entry.type.index >= static_cast<int>(this->types.types.size()))
+            {
+                cout << "<unknown>";
+            }
+            else
+            {
+                cout << this->types.types[entry.type.index];
+            }
+            cout << " (id " << entry.type.index << ")" << endl;
+        }
+    }
 }
 
 void unit::compile()
@@ -203,6 +233,17 @@ void unit::compile()
 
     this->parse();
     cout << Color::BLUE << "[  parsing] " << Color::RESET;
+
+    if (this->error)
+    {
+        cout << Color::RED << "failure" << Color::RESET << endl << endl;
+        return;
+    }
+
+    cout << Color::GREEN << "passed" << Color::RESET << endl;
+
+    this->analyze();
+    cout << Color::BLUE << "[analyzing] " << Color::RESET;
 
     if (this->error)
     {

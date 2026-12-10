@@ -1,14 +1,7 @@
-def main(argc: i32) : i32 {
-    let 1 = dump();
-    exit(res);
-    let 127439 : i64;
-    return sub(2, 2);
+def main() : i32 {
+    return 0;
 }
 
-def sub(x, y : i32) : i32 {
-    return x - y;
-}
-
-def 01() : i32 {
-    return 1;
+def voiddef() {
+    
 }

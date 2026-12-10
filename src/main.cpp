@@ -14,7 +14,7 @@ int main(int argc, char **argv)
         unit u(input, output);
         
         u.compile();
-        // u.log(LogModes::Tree);
+        u.log(LogModes::Symbols);
 
         i++;
     }

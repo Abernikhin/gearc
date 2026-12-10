@@ -2,7 +2,6 @@
 #define BFB19002_91BC_43DE_8BA1_ED48A5485169
 
 #include "lexer/lexing.h"
-#include <variant>
 #include <vector>
 
 enum NodeType
