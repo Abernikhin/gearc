@@ -73,12 +73,23 @@ int GScope::find(range name, unit* u)
 {
     for (int i = 0; i < this->symbols.size(); i++)
     {
-        if (this->symbols[i].name == name)
+        if (u->compare(this->symbols[i].name, name))
         {
             return this->symbols[i].type.index;
         }
     }
-    return 0;
+    return 11;
+}
+
+symbol* GScope::getSym(range name, unit* u) {
+    for (int i = 0; i < this->symbols.size(); i++)
+    {
+        if (u->compare(this->symbols[i].name, name))
+        {
+            return &(this->symbols[i]);
+        }
+    }
+    return nullptr;
 }
 
 int scope::find(range name, unit* u)

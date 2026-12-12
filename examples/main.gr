@@ -1,8 +1,5 @@
-def main() : bool {
-    let z : i32 = 1;
-    let 1 : i32 = 1;
-    let x : f64 = z;
+def main(argc, argv: bool) : bool {
+    let z : i32 = main(main(argc, argc), main(argv, argv));
+    let x : f64 = ADD();
     return 0;
 }
-
-def 1() {}

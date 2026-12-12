@@ -14,15 +14,28 @@ void unit::analyze()
 {
     for (int i = 0; i < this->tree.size(); i++)
     {
-        this->globals.append(
-            symbol(sType(this->types.getTypeId(
-                       this->rangeToString(this->tree[i].dtype.value))),
-                   this->tree[i].name, true));
+        symbol f(sType(this->types.getTypeId(
+                     this->rangeToString(this->tree[i].dtype.value))),
+                 this->tree[i].name, true);
+        for (int j = 0; j < this->tree[i].args.size(); j++)
+        {
+            f.args.push_back(sType(this->types.getTypeId(
+                this->rangeToString(this->tree[i].args[j].type.value))));
+        }
+        this->globals.append(f);
     }
 
     for (int i = 0; i < this->tree.size(); i++)
     {
-        this->aScope(this->tree[i].name, this->tree[i].body, &(this->globals),
+        scope args;
+        args.parent = &(this->globals);
+        for (int j = 0; j < this->tree[i].args.size(); j++)
+        {
+            args.append(symbol(sType(this->types.getTypeId(this->rangeToString(
+                                   this->tree[i].args[j].type.value))),
+                               this->tree[i].args[j].name));
+        }
+        this->aScope(this->tree[i].name, this->tree[i].body, &args,
                      this->types.getTypeId(
                          this->rangeToString(this->tree[i].dtype.value)));
     }
@@ -35,10 +48,54 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
     current.parent = parent;
     for (int i = 0; i < body.size(); i++)
     {
-        if(body[i] == nullptr) continue;
+        if (body[i] == nullptr)
+            continue;
         if (body[i]->type == StmtLet)
         {
             let *l = (let *)body[i];
+            int ct = this->eScope(l->value, &current);
+            int lt = this->types.getTypeId(this->rangeToString(l->dtype.value));
+            if (!this->types.compare(ct, lt))
+            {
+                this->fileErrorMessage(l->value.value);
+
+                cout << "|\t" << Color::BLUE << this->lines[fname.index]
+                     << endl;
+
+                cout << Color::RESET << "|\t" << Color::BLUE;
+                for (int i = 0; i < l->value.value.start; i++)
+                    cout << this->lines[l->value.value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int i = l->value.value.start; i < l->value.value.end; i++)
+                    cout << this->lines[l->value.value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int i = l->value.value.end;
+                     i < this->lines[l->value.value.index].length(); i++)
+                    cout << this->lines[l->value.value.index][i];
+                cout << Color::RESET;
+
+                cout << endl << "|\t";
+                for (int i = 0; i < l->value.value.start; i++)
+                    cout << ' ';
+
+                cout << Color::RED;
+                for (int i = l->value.value.start; i < l->value.value.end; i++)
+                    cout << '^';
+                cout << Color::RESET;
+
+                cout << endl
+                     << Color::CYAN << "wrong value type: type " << Color::RED
+                     << this->types.types[ct] << Color::CYAN << " but expected "
+                     << Color::RED << this->types.types[lt] << Color::RESET
+                     << endl
+                     << endl;
+                this->error = true;
+            }
+            current.append(symbol(sType(lt), l->name));
         }
         if (body[i]->type == StmtReturn)
         {
@@ -80,7 +137,8 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
                      << Color::CYAN << "wrong value type: type " << Color::RED
                      << this->types.types[ct] << Color::CYAN << " but expected "
                      << Color::RED << this->types.types[rtype] << Color::RESET
-                     << endl << endl;
+                     << endl
+                     << endl;
                 this->error = true;
             }
         }
@@ -122,8 +180,128 @@ int unit::eScope(node e, GScope *parent)
             if (value <= static_cast<std::uint64_t>(
                              std::numeric_limits<std::int32_t>::max()))
                 return this->types.getTypeId("i32");
-            return this->types.getTypeId("i64");
         }
     }
+    else if (e.type == Call)
+    {
+        symbol *f = this->globals.getSym(e.value, this);
+        if (f == nullptr || !f->isFunction)
+        {
+            this->fileErrorMessage(e.value.index);
+
+            cout << Color::RESET << "|\t" << Color::BLUE;
+            for (int i = 0; i < e.value.start; i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << Color::RED;
+            for (int i = e.value.start; i < e.value.end; i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << Color::BLUE;
+            for (int i = e.value.end; i < this->lines[e.value.index].length();
+                 i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << endl << "|\t";
+            for (int i = 0; i < e.value.start; i++)
+                cout << ' ';
+
+            cout << Color::RED;
+            for (int i = e.value.start; i < e.value.end; i++)
+                cout << '^';
+            cout << Color::RESET;
+
+            cout << endl
+                 << Color::CYAN << "undefined function name" << endl
+                 << endl;
+            error = true;
+            return this->types.getTypeId("undefined");
+        }
+        if (f->args.size() != e.childs.size())
+        {
+            this->fileErrorMessage(e.value.index);
+
+            cout << Color::RESET << "|\t" << Color::BLUE;
+            for (int i = 0; i < e.value.start; i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << Color::RED;
+            for (int i = e.value.start; i < e.value.end; i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << Color::BLUE;
+            for (int i = e.value.end; i < this->lines[e.value.index].length();
+                 i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << endl << "|\t";
+            for (int i = 0; i < e.value.start; i++)
+                cout << ' ';
+
+            cout << Color::RED;
+            for (int i = e.value.start; i < e.value.end; i++)
+                cout << '^';
+            cout << Color::RESET;
+
+            cout << endl
+                 << Color::CYAN << "wrong arguments count: count " << Color::RED
+                 << e.childs.size() << Color::CYAN << " but expected "
+                 << Color::RED << f->args.size() << Color::RESET << endl
+                 << endl;
+            error = true;
+            goto end;
+        }
+        for (int i = 0; i < e.childs.size(); i++)
+        {
+            node *a = &(e.childs[i]);
+            int ct = this->eScope(e.childs[i], parent);
+            if (!this->types.compare(ct, f->args[i].index))
+            {
+                this->fileErrorMessage(e.value.index);
+
+                cout << Color::RESET << "|\t" << Color::BLUE;
+                for (int i = 0; i < a->value.start; i++)
+                    cout << this->lines[a->value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int i = a->value.start; i < a->value.end; i++)
+                    cout << this->lines[a->value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int i = a->value.end;
+                     i < this->lines[a->value.index].length(); i++)
+                    cout << this->lines[a->value.index][i];
+                cout << Color::RESET;
+
+                cout << endl << "|\t";
+                for (int i = 0; i < a->value.start; i++)
+                    cout << ' ';
+
+                cout << Color::RED;
+                for (int i = a->value.start; i < a->value.end; i++)
+                    cout << '^';
+                cout << Color::RESET;
+
+                cout << endl
+                     << Color::CYAN << "wrong value type: type " << Color::RED
+                     << this->types.types[ct] << Color::CYAN << " but expected "
+                     << Color::RED << this->types.types[f->args[i].index]
+                     << Color::RESET << endl
+                     << endl;
+                error = true;
+            }
+        }
+    end:
+        return f->type.index;
+    }
+
     return 0;
 }

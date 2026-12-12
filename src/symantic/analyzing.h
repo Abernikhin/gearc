@@ -12,7 +12,7 @@ struct TypeTable
 {
     std::vector<std::string> types = {"auto", "i8",   "i16", "i32",
                                       "i64",  "f16",  "f32", "f64",
-                                      "c8",   "bool", "void"};
+                                      "c8",   "bool", "void", "undefined"};
     bool realType(std::string);
     void append(std::string);
     int getTypeId(std::string);
@@ -34,6 +34,7 @@ struct symbol
     sType type;
     symbol(sType, range);
     symbol(sType, range, bool);
+    std::vector<sType> args;
 };
 
 struct GScope
@@ -41,6 +42,7 @@ struct GScope
     std::vector<symbol> symbols;
     void append(symbol);
     virtual int find(range, unit *);
+    symbol* getSym(range, unit*);
 };
 
 struct scope : GScope
