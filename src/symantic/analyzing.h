@@ -10,8 +10,9 @@ class unit;
 
 struct TypeTable
 {
-    std::vector<std::string> types = {"void", "i8",  "i16", "i32", "i64",
-                                      "f16",  "f32", "f64", "c8",  "bool"};
+    std::vector<std::string> types = {"auto", "i8",   "i16", "i32",
+                                      "i64",  "f16",  "f32", "f64",
+                                      "c8",   "bool", "void"};
     bool realType(std::string);
     void append(std::string);
     int getTypeId(std::string);
@@ -39,13 +40,13 @@ struct GScope
 {
     std::vector<symbol> symbols;
     void append(symbol);
-    virtual int find(range, unit*);
+    virtual int find(range, unit *);
 };
 
 struct scope : GScope
 {
     GScope *parent;
-    int find(range, unit*);
+    int find(range, unit *);
 };
 
 #endif /* C4E7B14E_1008_4260_999E_C34A7A513AEA */

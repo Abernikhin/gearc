@@ -54,9 +54,9 @@ class unit
     node parseType();
     statement *parseBlock(int);
     node parseExpression();
-    void fileErrorMessage();
+    void fileErrorMessage(range location);
 
-    bool aScope(std::vector<statement*>, GScope*, int);
+    bool aScope(range, std::vector<statement*>, GScope*, int);
     int eScope(node, GScope*);
 };
 

@@ -41,8 +41,8 @@ void unit::log(LogModes m)
     }
     else if (m == LogModes::Tree)
     {
-        const auto logNode =
-            [this](const node &n, const string &indent, auto &&logNodeRef) -> void
+        const auto logNode = [this](const node &n, const string &indent,
+                                    auto &&logNodeRef) -> void
         {
             if (n.value.empty() && n.childs.empty())
             {
@@ -191,13 +191,11 @@ void unit::log(LogModes m)
 
         for (const symbol &entry : this->globals.symbols)
         {
-            cout << "  " << (entry.isFunction ? "function" : "variable")
-                 << " "
+            cout << "  " << (entry.isFunction ? "function" : "variable") << " "
                  << (entry.name.empty() ? "<empty>"
                                         : this->rangeToString(entry.name))
                  << endl
-                 << "    isFunction: "
-                 << (entry.isFunction ? "true" : "false")
+                 << "    isFunction: " << (entry.isFunction ? "true" : "false")
                  << endl
                  << "    type: ";
 
@@ -232,7 +230,7 @@ void unit::compile()
         return;
     }
 
-    cout << Color::GREEN << "passed" << Color::RESET << endl;
+    cout << Color::GREEN << "passed" << Color::RESET << endl << endl;
 
     this->parse();
     cout << Color::BLUE << "[  parsing] " << Color::RESET;
@@ -240,10 +238,10 @@ void unit::compile()
     if (this->error)
     {
         cout << Color::RED << "failure" << Color::RESET << endl << endl;
-        return;
     }
 
-    cout << Color::GREEN << "passed" << Color::RESET << endl;
+    else
+        cout << Color::GREEN << "passed" << Color::RESET << endl;
 
     this->analyze();
     cout << Color::BLUE << "[analyzing] " << Color::RESET;
@@ -269,6 +267,7 @@ unit::~unit()
     }
 }
 
-bool unit::compare(range s1, range s0) {
+bool unit::compare(range s1, range s0)
+{
     return rangeToString(s1) == rangeToString(s0);
 }

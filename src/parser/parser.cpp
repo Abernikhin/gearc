@@ -43,9 +43,9 @@ node unit::parseType()
     return n;
 }
 
-void unit::fileErrorMessage()
+void unit::fileErrorMessage(range location)
 {
-    cout << Color::CYAN << this->input << ':' << this->next->value.index + 1
+    cout << Color::CYAN << this->input << ':' << location.index + 1
          << Color::RESET << endl;
 }
 
@@ -66,7 +66,7 @@ statement *unit::parseBlock(int index)
     {
         if (this->next->type != TokenName)
         {
-            this->fileErrorMessage();
+            this->fileErrorMessage(this->next->value);
 
             cout << "|\t" << Color::BLUE;
             cout << this->lines[index];
@@ -99,13 +99,15 @@ statement *unit::parseBlock(int index)
             cout << Color::RESET;
 
             cout << endl
-                 << "wrong name for variable: '"
-                 << this->rangeToString(this->next->value) << '\'' << endl;
+                 << Color::CYAN << "wrong name for variable: '"
+                 << this->rangeToString(this->next->value) << Color::RED
+                 << Color::CYAN << '\'' << Color::RESET << endl << endl;
             this->error = true;
             return nullptr;
         }
         let *l = new let;
         this->peekToken(1);
+        l->dtype.value = range(0, 0, 0);
         l->name = this->peek->value;
         if (this->next->type == TokenColon)
         {
@@ -142,7 +144,7 @@ void unit::parse()
             function f;
             if (this->next->type != TokenName)
             {
-                this->fileErrorMessage();
+                this->fileErrorMessage(this->next->value);
 
                 cout << "|\t" << Color::BLUE;
                 for (int i = 0; i < this->next->value.start; i++)
@@ -172,8 +174,10 @@ void unit::parse()
                 cout << Color::RESET;
 
                 cout << endl
-                     << "wrong name for function: '"
-                     << this->rangeToString(this->next->value) << '\'' << endl;
+                     << Color::CYAN << "wrong name for function: '"
+                     << Color::RED << this->rangeToString(this->next->value)
+                     << Color::CYAN << '\'' << Color::RESET << endl
+                     << endl;
                 this->error = true;
                 return;
             }

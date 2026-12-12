@@ -1,4 +1,8 @@
-def main() : i32 {
+def main() : bool {
     let z : i32 = 1;
-    return z;
+    let 1 : i32 = 1;
+    let x : f64 = z;
+    return 0;
 }
+
+def 1() {}

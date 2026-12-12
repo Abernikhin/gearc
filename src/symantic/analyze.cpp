@@ -1,6 +1,7 @@
 #include "parser/parsing.h"
 #include "symantic/analyzing.h"
 #include <charconv>
+#include <colors.h>
 #include <cstdint>
 #include <iostream>
 #include <limits>
@@ -21,54 +22,67 @@ void unit::analyze()
 
     for (int i = 0; i < this->tree.size(); i++)
     {
-        this->aScope(this->tree[i].body, &(this->globals),
+        this->aScope(this->tree[i].name, this->tree[i].body, &(this->globals),
                      this->types.getTypeId(
                          this->rangeToString(this->tree[i].dtype.value)));
     }
 }
 
-bool unit::aScope(vector<statement *> body, GScope *parent, int rtype)
+bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
+                  int rtype)
 {
     scope current;
     current.parent = parent;
     for (int i = 0; i < body.size(); i++)
     {
-        switch (body[i]->type)
-        {
-        case StmtLet:
+        if(body[i] == nullptr) continue;
+        if (body[i]->type == StmtLet)
         {
             let *l = (let *)body[i];
-            if (this->types.compare(
-                    this->types.getTypeId(this->rangeToString(l->dtype.value)),
-                this->eScope(l->value, &current))
-            )
-
-            {
-                this->error;
-                continue;
-            }
-            if (this->error)
-                continue;
-            current.append(symbol(sType(this->types.getTypeId(
-                                      this->rangeToString(l->dtype.value))),
-                                  l->name));
         }
-        break;
-        case StmtExpr:
-        {
-            expr *e = (expr *)body[i];
-        }
-        break;
-        case StmtReturn:
+        if (body[i]->type == StmtReturn)
         {
             ret *r = (ret *)body[i];
-            if (!this->types.compare(this->eScope(r->value, &current), rtype))
+            int ct = this->eScope(r->value, &current);
+            if (!this->types.compare(ct, rtype))
             {
+                this->fileErrorMessage(r->value.value);
+
+                cout << "|\t" << Color::BLUE << this->lines[fname.index]
+                     << endl;
+
+                cout << Color::RESET << "|\t" << Color::BLUE;
+                for (int i = 0; i < r->value.value.start; i++)
+                    cout << this->lines[r->value.value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int i = r->value.value.start; i < r->value.value.end; i++)
+                    cout << this->lines[r->value.value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int i = r->value.value.end;
+                     i < this->lines[r->value.value.index].length(); i++)
+                    cout << this->lines[r->value.value.index][i];
+                cout << Color::RESET;
+
+                cout << endl << "|\t";
+                for (int i = 0; i < r->value.value.start; i++)
+                    cout << ' ';
+
+                cout << Color::RED;
+                for (int i = r->value.value.start; i < r->value.value.end; i++)
+                    cout << '^';
+                cout << Color::RESET;
+
+                cout << endl
+                     << Color::CYAN << "wrong value type: type " << Color::RED
+                     << this->types.types[ct] << Color::CYAN << " but expected "
+                     << Color::RED << this->types.types[rtype] << Color::RESET
+                     << endl << endl;
                 this->error = true;
-                return 0;
             }
-        }
-        break;
         }
     }
     return true;
