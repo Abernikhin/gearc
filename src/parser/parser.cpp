@@ -56,8 +56,10 @@ statement *unit::parseBlock(int index)
     if (this->peek->type == TokenRet)
     {
         ret *r = new ret;
+        r->r = this->peek->value;
         this->peekToken(1);
-        r->value = parseExpression();
+        if(this->peek->type != TokenSemicolon) r->value = parseExpression();
+        else r->value.type = NodeType::Void;
         s = r;
         s->type = StmtReturn;
     }

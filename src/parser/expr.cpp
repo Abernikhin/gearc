@@ -11,7 +11,9 @@ node unit::parseExpression()
         }
 
         if (this->peek->type == TokenName ||
-            this->peek->type == TokenNumber)
+            this->peek->type == TokenNumber ||
+            this->peek->type == TokenTrue ||
+            this->peek->type == TokenFalse)
         {
             if (this->peek->type == TokenName && this->next != nullptr &&
                 this->next->type == TokenOpen)
@@ -94,7 +96,8 @@ node unit::parseExpression()
             return node(Factor);
         }
 
-        if (this->peek->type == TokenMinus)
+        if (this->peek->type == TokenMinus ||
+            this->peek->type == TokenPlus)
         {
             const range op = this->peek->value;
             this->peekToken(1);

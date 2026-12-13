@@ -9,7 +9,8 @@ enum NodeType
     Factor,
     Unary,
     Binary,
-    Call
+    Call,
+    Void
 };
 
 struct node
@@ -47,7 +48,7 @@ struct let : statement
 
 struct ret : statement
 {
-
+    range r;
     node value;
     ~ret() = default;
 };

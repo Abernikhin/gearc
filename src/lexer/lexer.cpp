@@ -23,6 +23,10 @@ void unit::appendToken(range r)
         this->tokens.push_back(token(TokenLet, r));
     else if (s == "return")
         this->tokens.push_back(token(TokenRet, r));
+    else if (s == "true")
+        this->tokens.push_back(token(TokenTrue, r));
+    else if (s == "false")
+        this->tokens.push_back(token(TokenFalse, r));
     else if (!s.empty() && std::all_of(s.begin(), s.end(), [](unsigned char c)
                                        { return std::isdigit(c); }))
         this->tokens.push_back(token(TokenNumber, r));

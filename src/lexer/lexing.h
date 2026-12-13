@@ -22,6 +22,8 @@ enum TokenType
     TokenDef,
     TokenLet,
     TokenRet,
+    TokenTrue,
+    TokenFalse,
 
     TokenPlus,
     TokenMinus,
