@@ -83,9 +83,20 @@ void unit::tokenize()
         {
             if (!buffer.empty())
                 this->appendToken(buffer);
-            buffer = range(this->current, i + 1);
-            this->tokens.push_back(
-                token(TokenColon, range(this->current, i, i + 1)));
+            if (i + 1 < static_cast<int>(this->lines[this->current].size()) &&
+                this->lines[this->current][i + 1] == ':')
+            {
+                buffer = range(this->current, i + 2);
+                this->tokens.push_back(
+                    token(TokenAccess, range(this->current, i, i + 2)));
+                i++;
+            }
+            else
+            {
+                buffer = range(this->current, i + 1);
+                this->tokens.push_back(
+                    token(TokenColon, range(this->current, i, i + 1)));
+            }
             continue;
         }
         if (c == ';')

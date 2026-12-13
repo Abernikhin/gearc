@@ -10,9 +10,10 @@ class unit;
 
 struct TypeTable
 {
-    std::vector<std::string> types = {"auto", "i8",   "i16", "i32",
-                                      "i64",  "f16",  "f32", "f64",
-                                      "c8",   "bool", "void", "undefined"};
+    std::vector<std::string> types = {
+        "auto", "i8",  "i16", "i32",  "i64",  "f16",
+        "f32",  "f64", "c8",  "bool", "void", "undefined",
+    };
     bool realType(std::string);
     void append(std::string);
     int getTypeId(std::string);
@@ -29,11 +30,11 @@ struct sType
 
 struct symbol
 {
-    range name;
+    std::string name;
     bool isFunction = false;
     sType type;
-    symbol(sType, range);
-    symbol(sType, range, bool);
+    symbol(sType, std::string);
+    symbol(sType, std::string, bool);
     std::vector<sType> args;
 };
 
@@ -42,7 +43,8 @@ struct GScope
     std::vector<symbol> symbols;
     void append(symbol);
     virtual int find(range, unit *);
-    symbol* getSym(range, unit*);
+    symbol *getSym(range, unit *);
+    symbol *getSym(std::string, unit *);
 };
 
 struct scope : GScope

@@ -1,5 +1,15 @@
-def main(argc, argv: bool) : bool {
-    let z : i32 = main(main(argc, argc), main(argv, argv));
-    let x : f64 = ADD();
+
+def i8::_sub_binary(x: i8) : i8 {
+
+}
+
+
+def i8::_add_binary(x: i8) : i8 {
+
+}
+
+def main(argc : i8, argv: bool) : i16 {
+    let z : i32 = main(argc, argv);
+    let x : i8 = 1 + (1 - argc);
     return 0;
 }

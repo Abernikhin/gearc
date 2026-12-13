@@ -193,7 +193,7 @@ void unit::log(LogModes m)
         {
             cout << "  " << (entry.isFunction ? "function" : "variable") << " "
                  << (entry.name.empty() ? "<empty>"
-                                        : this->rangeToString(entry.name))
+                                        : entry.name)
                  << endl
                  << "    isFunction: " << (entry.isFunction ? "true" : "false")
                  << endl
@@ -230,7 +230,7 @@ void unit::compile()
         return;
     }
 
-    cout << Color::GREEN << "passed" << Color::RESET << endl << endl;
+    cout << Color::GREEN << "passed" << Color::RESET << endl;
 
     this->parse();
     cout << Color::BLUE << "[  parsing] " << Color::RESET;

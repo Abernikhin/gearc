@@ -14,9 +14,14 @@ void unit::analyze()
 {
     for (int i = 0; i < this->tree.size(); i++)
     {
+        string n = this->rangeToString(this->tree[i].name);
+        for (int j = 0; j < this->tree[i].path.size(); j++)
+        {
+            n = this->rangeToString(this->tree[i].path[j]) + "::" + n;
+        }
         symbol f(sType(this->types.getTypeId(
                      this->rangeToString(this->tree[i].dtype.value))),
-                 this->tree[i].name, true);
+                 n, true);
         for (int j = 0; j < this->tree[i].args.size(); j++)
         {
             f.args.push_back(sType(this->types.getTypeId(
@@ -31,9 +36,10 @@ void unit::analyze()
         args.parent = &(this->globals);
         for (int j = 0; j < this->tree[i].args.size(); j++)
         {
-            args.append(symbol(sType(this->types.getTypeId(this->rangeToString(
-                                   this->tree[i].args[j].type.value))),
-                               this->tree[i].args[j].name));
+            args.append(
+                symbol(sType(this->types.getTypeId(this->rangeToString(
+                           this->tree[i].args[j].type.value))),
+                       this->rangeToString(this->tree[i].args[j].name)));
         }
         this->aScope(this->tree[i].name, this->tree[i].body, &args,
                      this->types.getTypeId(
@@ -95,7 +101,7 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
                      << endl;
                 this->error = true;
             }
-            current.append(symbol(sType(lt), l->name));
+            current.append(symbol(sType(lt), this->rangeToString(l->name)));
         }
         if (body[i]->type == StmtReturn)
         {
@@ -144,6 +150,34 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
         }
     }
     return true;
+}
+
+std::string unit::op(range data, bool bin = false, bool un = false)
+{
+    string value = this->rangeToString(data);
+    string result;
+    if (value == "+")
+    {
+        result = "add";
+    }
+    else if (value == "-")
+    {
+        result = "sub";
+    }
+    else if (value == "/")
+    {
+        result = "mul";
+    }
+    else if (value == "*")
+    {
+        result = "div";
+    }
+
+    if (bin)
+        result += "_binary";
+    if (un)
+        result += "_unary";
+    return result;
 }
 
 int unit::eScope(node e, GScope *parent)
@@ -302,6 +336,87 @@ int unit::eScope(node e, GScope *parent)
     end:
         return f->type.index;
     }
+    else if (e.type == Binary)
+    {
+        int t1 = this->eScope(e.childs[0], parent);
+        int t2 = this->eScope(e.childs[1], parent);
+        string n = this->types.types[t1] + "::" + '_' + this->op(e.value, true);
+        symbol *f = this->globals.getSym(n, this);
+        if (!f)
+        {
+            this->fileErrorMessage(e.value.index);
 
+            cout << Color::RESET << "|\t" << Color::BLUE;
+            for (int i = 0; i < e.value.start; i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << Color::RED;
+            for (int i = e.value.start; i < e.value.end; i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << Color::BLUE;
+            for (int i = e.value.end; i < this->lines[e.value.index].length();
+                 i++)
+                cout << this->lines[e.value.index][i];
+            cout << Color::RESET;
+
+            cout << endl << "|\t";
+            for (int i = 0; i < e.value.start; i++)
+                cout << ' ';
+
+            cout << Color::RED;
+            for (int i = e.value.start; i < e.value.end; i++)
+                cout << '^';
+            cout << Color::RESET;
+
+            cout << endl
+                 << Color::CYAN << "undefined function name: operator "
+                 << Color::RED << this->rangeToString(e.value) << Color::CYAN
+                 << " not found for type " << Color::RED
+                 << this->types.types[t1] << Color::RESET << endl
+                 << endl;
+            error = true;
+            return this->types.getTypeId("undefined");
+        }
+        if(!this->types.compare(t2, f->args[0].index)) {
+            this->fileErrorMessage(e.value.index);
+
+                cout << Color::RESET << "|\t" << Color::BLUE;
+                for (int i = 0; i < e.childs[1].value.start; i++)
+                    cout << this->lines[e.childs[1].value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int i = e.childs[1].value.start; i < e.childs[1].value.end; i++)
+                    cout << this->lines[e.childs[1].value.index][i];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int i = e.childs[1].value.end;
+                     i < this->lines[e.childs[1].value.index].length(); i++)
+                    cout << this->lines[e.childs[1].value.index][i];
+                cout << Color::RESET;
+
+                cout << endl << "|\t";
+                for (int i = 0; i < e.childs[1].value.start; i++)
+                    cout << ' ';
+
+                cout << Color::RED;
+                for (int i = e.childs[1].value.start; i < e.childs[1].value.end; i++)
+                    cout << '^';
+                cout << Color::RESET;
+
+                cout << endl
+                     << Color::CYAN << "wrong value type: type " << Color::RED
+                     << this->types.types[t2] << Color::CYAN << " but expected "
+                     << Color::RED << this->types.types[f->args[0].index]
+                     << Color::RESET << endl
+                     << endl;
+                error = true;
+        }
+        return f->type.index;
+    }
     return 0;
 }

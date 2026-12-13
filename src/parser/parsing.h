@@ -85,6 +85,7 @@ struct function : public global
     ~function();
     void free();
 
+    std::vector<range> path;
     range name;
     node dtype;
     std::vector<argument> args;

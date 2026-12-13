@@ -1,6 +1,8 @@
 #include "analyzing.h"
 #include <unit.h>
 
+using namespace std;
+
 bool TypeTable::realType(std::string type)
 {
     for (int i = 0; i < this->types.size(); i++)
@@ -53,14 +55,14 @@ bool TypeTable::compare(int f, int s) {
 
 sType::sType(int i) { this->index = i; }
 
-symbol::symbol(sType type, range name)
+symbol::symbol(sType type, string name)
 {
     this->name = name;
     this->type = type;
     this->isFunction = false;
 }
 
-symbol::symbol(sType type, range name, bool func)
+symbol::symbol(sType type, string name, bool func)
 {
     this->name = name;
     this->type = type;
@@ -73,7 +75,7 @@ int GScope::find(range name, unit* u)
 {
     for (int i = 0; i < this->symbols.size(); i++)
     {
-        if (u->compare(this->symbols[i].name, name))
+        if (this->symbols[i].name == u->rangeToString(name))
         {
             return this->symbols[i].type.index;
         }
@@ -84,7 +86,18 @@ int GScope::find(range name, unit* u)
 symbol* GScope::getSym(range name, unit* u) {
     for (int i = 0; i < this->symbols.size(); i++)
     {
-        if (u->compare(this->symbols[i].name, name))
+        if (this->symbols[i].name == u->rangeToString(name))
+        {
+            return &(this->symbols[i]);
+        }
+    }
+    return nullptr;
+}
+
+symbol* GScope::getSym(string name, unit* u) {
+    for (int i = 0; i < this->symbols.size(); i++)
+    {
+        if (this->symbols[i].name == name)
         {
             return &(this->symbols[i]);
         }
@@ -96,7 +109,7 @@ int scope::find(range name, unit* u)
 {
     for (int i = 0; i < this->symbols.size(); i++)
     {
-        if (u->compare(this->symbols[i].name, name))
+        if (this->symbols[i].name == u->rangeToString(name))
         {
             return this->symbols[i].type.index;
         }

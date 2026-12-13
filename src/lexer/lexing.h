@@ -15,6 +15,7 @@ enum TokenType
     TokenAssign,
 
     TokenColon,
+    TokenAccess,
     TokenSemicolon,
     TokenComma,
 

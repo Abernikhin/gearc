@@ -19,6 +19,8 @@ enum LogModes
 
 class unit
 {
+  friend class GScope;
+  friend class scope;
   public:
     unit(std::string, std::string);
     ~unit();
@@ -55,9 +57,11 @@ class unit
     statement *parseBlock(int);
     node parseExpression();
     void fileErrorMessage(range location);
+    range getName();
 
     bool aScope(range, std::vector<statement*>, GScope*, int);
     int eScope(node, GScope*);
+    std::string op(range, bool, bool);
 };
 
 #endif /* EECECE5D_CBC6_4065_A658_A03D1F41E112 */

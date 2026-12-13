@@ -101,7 +101,8 @@ statement *unit::parseBlock(int index)
             cout << endl
                  << Color::CYAN << "wrong name for variable: '"
                  << this->rangeToString(this->next->value) << Color::RED
-                 << Color::CYAN << '\'' << Color::RESET << endl << endl;
+                 << Color::CYAN << '\'' << Color::RESET << endl
+                 << endl;
             this->error = true;
             return nullptr;
         }
@@ -182,7 +183,22 @@ void unit::parse()
                 return;
             }
             this->peekToken(1);
-            f.name = this->peek->value;
+            if (this->next->type == TokenAccess)
+            {
+                while (true)
+                {
+                    if (this->next->type == TokenAccess)
+                    {
+                        f.path.push_back(this->peek->value);
+                        peekToken(2);
+                        continue;
+                    }
+                    f.name = this->peek->value;
+                    break;
+                }
+            } else {
+                f.name = this->peek->value;
+            }
 
             if (this->next->type == TokenOpen)
             {
