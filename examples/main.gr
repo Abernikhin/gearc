@@ -8,8 +8,12 @@ def i8::_add_binary(x: i8) : i8 {
 
 }
 
+def bool::_add_binary(x: bool) : bool {}
+
+def fun() : bool {}
+
 def main(argc : i8, argv: bool) : i16 {
-    let z : i32 = main(argc, argv);
-    let x : i8 = 1 + (1 - argc);
-    return 0;
+    let b = fun() + fun();
+	let x : bool = b;
+return 0;
 }

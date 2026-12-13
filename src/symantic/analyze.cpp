@@ -61,46 +61,53 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
             let *l = (let *)body[i];
             int ct = this->eScope(l->value, &current);
             int lt = this->types.getTypeId(this->rangeToString(l->dtype.value));
-            if (!this->types.compare(ct, lt))
+            if (lt != 0)
             {
-                this->fileErrorMessage(l->value.value);
+                if (!this->types.compare(ct, lt))
+                {
+                    this->fileErrorMessage(l->value.value);
 
-                cout << "|\t" << Color::BLUE << this->lines[fname.index]
-                     << endl;
+                    cout << "|\t" << Color::BLUE << this->lines[fname.index]
+                         << endl;
 
-                cout << Color::RESET << "|\t" << Color::BLUE;
-                for (int i = 0; i < l->value.value.start; i++)
-                    cout << this->lines[l->value.value.index][i];
-                cout << Color::RESET;
+                    cout << Color::RESET << "|\t" << Color::BLUE;
+                    for (int i = 0; i < l->value.value.start; i++)
+                        cout << this->lines[l->value.value.index][i];
+                    cout << Color::RESET;
 
-                cout << Color::RED;
-                for (int i = l->value.value.start; i < l->value.value.end; i++)
-                    cout << this->lines[l->value.value.index][i];
-                cout << Color::RESET;
+                    cout << Color::RED;
+                    for (int i = l->value.value.start; i < l->value.value.end;
+                         i++)
+                        cout << this->lines[l->value.value.index][i];
+                    cout << Color::RESET;
 
-                cout << Color::BLUE;
-                for (int i = l->value.value.end;
-                     i < this->lines[l->value.value.index].length(); i++)
-                    cout << this->lines[l->value.value.index][i];
-                cout << Color::RESET;
+                    cout << Color::BLUE;
+                    for (int i = l->value.value.end;
+                         i < this->lines[l->value.value.index].length(); i++)
+                        cout << this->lines[l->value.value.index][i];
+                    cout << Color::RESET;
 
-                cout << endl << "|\t";
-                for (int i = 0; i < l->value.value.start; i++)
-                    cout << ' ';
+                    cout << endl << "|\t";
+                    for (int i = 0; i < l->value.value.start; i++)
+                        cout << ' ';
 
-                cout << Color::RED;
-                for (int i = l->value.value.start; i < l->value.value.end; i++)
-                    cout << '^';
-                cout << Color::RESET;
+                    cout << Color::RED;
+                    for (int i = l->value.value.start; i < l->value.value.end;
+                         i++)
+                        cout << '^';
+                    cout << Color::RESET;
 
-                cout << endl
-                     << Color::CYAN << "wrong value type: type " << Color::RED
-                     << this->types.types[ct] << Color::CYAN << " but expected "
-                     << Color::RED << this->types.types[lt] << Color::RESET
-                     << endl
-                     << endl;
-                this->error = true;
+                    cout << endl
+                         << Color::CYAN << "wrong value type: type "
+                         << Color::RED << this->types.types[ct] << Color::CYAN
+                         << " but expected " << Color::RED
+                         << this->types.types[lt] << Color::RESET << endl
+                         << endl;
+                    this->error = true;
+                }
             }
+            else
+                lt = ct;
             current.append(symbol(sType(lt), this->rangeToString(l->name)));
         }
         if (body[i]->type == StmtReturn)
@@ -380,41 +387,44 @@ int unit::eScope(node e, GScope *parent)
             error = true;
             return this->types.getTypeId("undefined");
         }
-        if(!this->types.compare(t2, f->args[0].index)) {
+        if (!this->types.compare(t2, f->args[0].index))
+        {
             this->fileErrorMessage(e.value.index);
 
-                cout << Color::RESET << "|\t" << Color::BLUE;
-                for (int i = 0; i < e.childs[1].value.start; i++)
-                    cout << this->lines[e.childs[1].value.index][i];
-                cout << Color::RESET;
+            cout << Color::RESET << "|\t" << Color::BLUE;
+            for (int i = 0; i < e.childs[1].value.start; i++)
+                cout << this->lines[e.childs[1].value.index][i];
+            cout << Color::RESET;
 
-                cout << Color::RED;
-                for (int i = e.childs[1].value.start; i < e.childs[1].value.end; i++)
-                    cout << this->lines[e.childs[1].value.index][i];
-                cout << Color::RESET;
+            cout << Color::RED;
+            for (int i = e.childs[1].value.start; i < e.childs[1].value.end;
+                 i++)
+                cout << this->lines[e.childs[1].value.index][i];
+            cout << Color::RESET;
 
-                cout << Color::BLUE;
-                for (int i = e.childs[1].value.end;
-                     i < this->lines[e.childs[1].value.index].length(); i++)
-                    cout << this->lines[e.childs[1].value.index][i];
-                cout << Color::RESET;
+            cout << Color::BLUE;
+            for (int i = e.childs[1].value.end;
+                 i < this->lines[e.childs[1].value.index].length(); i++)
+                cout << this->lines[e.childs[1].value.index][i];
+            cout << Color::RESET;
 
-                cout << endl << "|\t";
-                for (int i = 0; i < e.childs[1].value.start; i++)
-                    cout << ' ';
+            cout << endl << "|\t";
+            for (int i = 0; i < e.childs[1].value.start; i++)
+                cout << ' ';
 
-                cout << Color::RED;
-                for (int i = e.childs[1].value.start; i < e.childs[1].value.end; i++)
-                    cout << '^';
-                cout << Color::RESET;
+            cout << Color::RED;
+            for (int i = e.childs[1].value.start; i < e.childs[1].value.end;
+                 i++)
+                cout << '^';
+            cout << Color::RESET;
 
-                cout << endl
-                     << Color::CYAN << "wrong value type: type " << Color::RED
-                     << this->types.types[t2] << Color::CYAN << " but expected "
-                     << Color::RED << this->types.types[f->args[0].index]
-                     << Color::RESET << endl
-                     << endl;
-                error = true;
+            cout << endl
+                 << Color::CYAN << "wrong value type: type " << Color::RED
+                 << this->types.types[t2] << Color::CYAN << " but expected "
+                 << Color::RED << this->types.types[f->args[0].index]
+                 << Color::RESET << endl
+                 << endl;
+            error = true;
         }
         return f->type.index;
     }
