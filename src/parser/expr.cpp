@@ -10,59 +10,84 @@ node unit::parseExpression()
             return node(Factor);
         }
 
-        if (this->peek->type == TokenName ||
-            this->peek->type == TokenNumber ||
+        if (this->peek->type == TokenName)
+        {
+            std::vector<range> names;
+            names.push_back(this->peek->value);
+            this->peekToken(1);
+
+            while (this->peek != nullptr &&
+                   this->peek->type == TokenAccess)
+            {
+                this->peekToken(1);
+                if (this->peek == nullptr ||
+                    this->peek->type != TokenName)
+                {
+                    this->error = true;
+                    return node(Factor);
+                }
+
+                names.push_back(this->peek->value);
+                this->peekToken(1);
+            }
+
+            const bool isCall =
+                this->peek != nullptr && this->peek->type == TokenOpen;
+            node result(isCall ? Call : Factor);
+            result.srcType = TokenName;
+            result.value = names.back();
+            result.path.assign(names.begin(), names.end() - 1);
+
+            if (!isCall)
+                return result;
+
+            this->peekToken(1);
+            if (this->peek == nullptr)
+            {
+                this->error = true;
+                return result;
+            }
+
+            while (this->peek->type != TokenClose)
+            {
+                const int argumentStart = this->i;
+                result.childs.push_back(this->parseExpression());
+                if (this->error || this->i == argumentStart)
+                    return result;
+
+                if (this->peek == nullptr ||
+                    this->peek->type == TokenClose)
+                    break;
+
+                if (this->peek->type != TokenComma)
+                {
+                    this->error = true;
+                    return result;
+                }
+
+                this->peekToken(1);
+                if (this->peek == nullptr ||
+                    this->peek->type == TokenClose)
+                {
+                    this->error = true;
+                    return result;
+                }
+            }
+
+            if (this->peek == nullptr ||
+                this->peek->type != TokenClose)
+            {
+                this->error = true;
+                return result;
+            }
+            this->peekToken(1);
+            return result;
+        }
+
+        if (this->peek->type == TokenNumber ||
             this->peek->type == TokenTrue ||
             this->peek->type == TokenFalse)
         {
-            if (this->peek->type == TokenName && this->next != nullptr &&
-                this->next->type == TokenOpen)
-            {
-                node result(Call);
-                result.value = this->peek->value;
-                this->peekToken(2);
-
-                if (this->peek == nullptr)
-                {
-                    this->error = true;
-                    return result;
-                }
-
-                while (this->peek->type != TokenClose)
-                {
-                    const int argumentStart = this->i;
-                    result.childs.push_back(this->parseExpression());
-                    if (this->error || this->i == argumentStart)
-                        return result;
-
-                    if (this->peek == nullptr ||
-                        this->peek->type == TokenClose)
-                        break;
-
-                    if (this->peek->type != TokenComma)
-                    {
-                        this->error = true;
-                        return result;
-                    }
-
-                    this->peekToken(1);
-                    if (this->peek == nullptr ||
-                        this->peek->type == TokenClose)
-                    {
-                        this->error = true;
-                        return result;
-                    }
-                }
-
-                if (this->peek == nullptr ||
-                    this->peek->type != TokenClose)
-                {
-                    this->error = true;
-                    return result;
-                }
-                this->peekToken(1);
-                return result;
-            }
             node result(Factor);
             result.srcType = this->peek->type;
             result.value = this->peek->value;

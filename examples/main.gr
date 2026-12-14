@@ -1,11 +1,12 @@
-def i8::_sub_unary() : i8 {}
-def i8::_add_unary() : i8 {}
+def i8::_add_binary(x: i32) : i32 {}
 
-def main() : i32 {
-    let x : i8 = -(1);
-    let y : i8 = 6 + (+x);
-    let enabled : bool = true;
-    let disabled : bool = false;
-    main(1);
+def i8::main() : i32
+{
+    let x : i32 = 1 + 1;
+    let y : i32 = x;
+    i8::main();
     return 0;
 }
+
+def vdf() {}
+

@@ -44,7 +44,7 @@ void unit::log(LogModes m)
         const auto logNode = [this](const node &n, const string &indent,
                                     auto &&logNodeRef) -> void
         {
-            if (n.value.empty() && n.childs.empty())
+            if (n.value.empty() && n.path.empty() && n.childs.empty())
             {
                 cout << indent << "<empty>" << endl;
                 return;
@@ -72,6 +72,12 @@ void unit::log(LogModes m)
                 cout << "<empty>";
             else
                 cout << this->rangeToString(n.value);
+            if (!n.path.empty())
+            {
+                cout << " path: ";
+                for (const range &part : n.path)
+                    cout << this->rangeToString(part) << "::";
+            }
             cout << endl;
 
             if (n.childs.empty())
@@ -211,6 +217,106 @@ void unit::log(LogModes m)
             cout << " (id " << entry.type.index << ")" << endl;
         }
     }
+    else if (m == LogModes::IR)
+    {
+        const auto instructionName = [](Instruction instruction) -> const char *
+        {
+            switch (instruction)
+            {
+            case Set:
+                return "Set";
+            case Add:
+                return "Add";
+            case Sub:
+                return "Sub";
+            case Mul:
+                return "Mul";
+            case Div:
+                return "Div";
+            case Label:
+                return "Label";
+            case Jump:
+                return "Jump";
+            case Arg:
+                return "Arg";
+            case CallInst:
+                return "Call";
+            case Return:
+                return "Return";
+            }
+            return "<unknown instruction>";
+        };
+
+        const auto logOperand = [this](const Operand &operand)
+        {
+            switch (operand.mode)
+            {
+            case Digit:
+                cout << operand.data;
+                break;
+            case Variable:
+                cout << "var[" << operand.data << "]";
+                if (operand.data >= 0 &&
+                    operand.data < static_cast<int>(this->vars.size()))
+                    cout << "(" << this->vars[operand.data] << ")";
+                break;
+            case Address:
+                cout << "label[" << operand.data << "]";
+                if (operand.data >= 0 &&
+                    operand.data < static_cast<int>(this->labels.size()))
+                    cout << "(" << this->labels[operand.data] << ")";
+                break;
+            case Special:
+                cout << "special(" << operand.data << ")";
+                break;
+            default:
+                cout << "<unknown operand mode>";
+                break;
+            }
+        };
+
+        const auto logLabel = [this](int index)
+        {
+            cout << "label[" << index << "]";
+            if (index >= 0 && index < static_cast<int>(this->labels.size()))
+                cout << "(" << this->labels[index] << ")";
+            else
+                cout << "(<unknown>)";
+        };
+
+        cout << "IR:" << endl;
+        if (this->ir.empty())
+        {
+            cout << "  <empty>" << endl;
+            return;
+        }
+
+        for (int i = 0; i < static_cast<int>(this->ir.size()); i++)
+        {
+            const inst &instruction = this->ir[i];
+            cout << "  " << i << ": " << instructionName(instruction.i);
+            if (instruction.i == Label)
+            {
+                cout << " name=";
+                logLabel(instruction.dst.data);
+            }
+            else if (instruction.i == CallInst)
+            {
+                cout << " target=";
+                logLabel(instruction.dst.data);
+            }
+            else
+            {
+                cout << " dst=";
+                logOperand(instruction.dst);
+                cout << " src1=";
+                logOperand(instruction.src1);
+                cout << " src0=";
+                logOperand(instruction.src0);
+            }
+            cout << endl;
+        }
+    }
 }
 
 void unit::compile()
@@ -245,6 +351,17 @@ void unit::compile()
 
     this->analyze();
     cout << Color::BLUE << "[analyzing] " << Color::RESET;
+
+    if (this->error)
+    {
+        cout << Color::RED << "failure" << Color::RESET << endl << endl;
+        return;
+    }
+
+    cout << Color::GREEN << "passed" << Color::RESET << endl;
+
+    this->translate();
+    cout << Color::BLUE << "[       IR] " << Color::RESET;
 
     if (this->error)
     {

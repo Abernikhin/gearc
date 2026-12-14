@@ -22,6 +22,7 @@ struct node
     NodeType type;
     TokenType srcType;
     range value;
+    std::vector<range> path;
     std::vector<node> childs;
 };
 
@@ -90,10 +91,10 @@ struct function : public global
     range name;
     node dtype;
     std::vector<argument> args;
-    std::vector<statement*> body;
+    std::vector<statement *> body;
 
     void appendArgument(range, node);
-    void appendStatement(statement*);
+    void appendStatement(statement *);
 };
 
 #endif /* BFB19002_91BC_43DE_8BA1_ED48A5485169 */

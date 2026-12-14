@@ -1,8 +1,6 @@
 #ifndef C9B1CA8D_F207_4600_AE63_6C8030D2C4A5
 #define C9B1CA8D_F207_4600_AE63_6C8030D2C4A5
 
-#include <string>
-
 enum Instruction {
     Set,
     Add,
@@ -14,7 +12,7 @@ enum Instruction {
     Jump,
 
     Arg,
-    Call,
+    CallInst,
     Return,
 
 };
@@ -27,12 +25,13 @@ enum OperandModes {
 };
 
 struct Operand {
-    std::string data;
+    int data;
     OperandModes mode;
 
-    Operand(std::string d) : data(d) {}
-    Operand(OperandModes m) : mode(m) {}
-    Operand(std::string d, OperandModes m) : mode(m), data(d) {}
+    Operand() {}
+    Operand(int d) : data(d), mode(Digit) {}
+    Operand(OperandModes m) : data(0), mode(m) {}
+    Operand(int d, OperandModes m) : data(d), mode(m) {}
 };
 
 struct inst {

@@ -14,11 +14,10 @@ void unit::analyze()
 {
     for (int i = 0; i < this->tree.size(); i++)
     {
-        string n = this->rangeToString(this->tree[i].name);
-        for (int j = 0; j < this->tree[i].path.size(); j++)
-        {
-            n = this->rangeToString(this->tree[i].path[j]) + "::" + n;
-        }
+        string n;
+        for (const range &part : this->tree[i].path)
+            n += this->rangeToString(part) + "::";
+        n += this->rangeToString(this->tree[i].name);
         symbol f(sType(this->types.getTypeId(
                      this->rangeToString(this->tree[i].dtype.value))),
                  n, true);
@@ -233,7 +232,11 @@ int unit::eScope(node e, GScope *parent)
     }
     else if (e.type == Call)
     {
-        symbol *f = this->globals.getSym(e.value, this);
+        string name;
+        for (const range &part : e.path)
+            name += this->rangeToString(part) + "::";
+        name += this->rangeToString(e.value);
+        symbol *f = this->globals.getSym(name, this);
         if (f == nullptr || !f->isFunction)
         {
             this->fileErrorMessage(e.value.index);
