@@ -1,12 +1,16 @@
-def i8::_add_binary(x: i32) : i32 {}
+def i8::_sub_binary(x: i32) : i32 {
+    
+}
 
-def i8::main() : i32
+def i8::main() : i8
 {
-    let x : i32 = 1 + 1;
+    let x : i32 = 0 - 3;
     let y : i32 = x;
     i8::main();
+    let z : i8 = i8::main();
+    vdf(x, y, z - 1);
     return 0;
 }
 
-def vdf() {}
+def vdf(x, y, z : i32) {}
 

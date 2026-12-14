@@ -156,7 +156,7 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
         }
         if(body[i]->type == StmtExpr) {
             expr *e = (expr*)body[i];
-            eScope(e->value, parent);
+            eScope(e->value, &current);
         }
     }
     return true;

@@ -251,37 +251,52 @@ void unit::log(LogModes m)
         {
             switch (operand.mode)
             {
+            case None:
+                cout << "<unused>";
+                break;
             case Digit:
+                cout << Color::CYAN;
                 cout << operand.data;
+                cout << Color::RESET;
                 break;
             case Variable:
+                cout << Color::GREEN;
                 cout << "var[" << operand.data << "]";
                 if (operand.data >= 0 &&
                     operand.data < static_cast<int>(this->vars.size()))
                     cout << "(" << this->vars[operand.data] << ")";
+                cout << Color::RESET;
                 break;
             case Address:
+                cout << Color::CYAN;
                 cout << "label[" << operand.data << "]";
                 if (operand.data >= 0 &&
                     operand.data < static_cast<int>(this->labels.size()))
                     cout << "(" << this->labels[operand.data] << ")";
+                cout << Color::RESET;
                 break;
             case Special:
+                cout << Color::YELLOW;
                 cout << "special(" << operand.data << ")";
+                cout << Color::RESET;
                 break;
             default:
+                cout << Color::RED;
                 cout << "<unknown operand mode>";
+                cout << Color::RESET;
                 break;
             }
         };
 
         const auto logLabel = [this](int index)
         {
+            cout << Color::CYAN;
             cout << "label[" << index << "]";
             if (index >= 0 && index < static_cast<int>(this->labels.size()))
                 cout << "(" << this->labels[index] << ")";
             else
                 cout << "(<unknown>)";
+            cout << Color::RESET;
         };
 
         cout << "IR:" << endl;
@@ -294,24 +309,26 @@ void unit::log(LogModes m)
         for (int i = 0; i < static_cast<int>(this->ir.size()); i++)
         {
             const inst &instruction = this->ir[i];
-            cout << "  " << i << ": " << instructionName(instruction.i);
+            cout << "  " << Color::CYAN << i << Color::RESET << ": "
+                 << Color::YELLOW << instructionName(instruction.i)
+                 << Color::RESET;
             if (instruction.i == Label)
             {
-                cout << " name=";
+                cout << " " << Color::BLUE << "name=" << Color::RESET;
                 logLabel(instruction.dst.data);
             }
             else if (instruction.i == CallInst)
             {
-                cout << " target=";
+                cout << " " << Color::BLUE << "target=" << Color::RESET;
                 logLabel(instruction.dst.data);
             }
             else
             {
-                cout << " dst=";
+                cout << " " << Color::BLUE << "dst=" << Color::RESET;
                 logOperand(instruction.dst);
-                cout << " src1=";
+                cout << " " << Color::BLUE << "src1=" << Color::RESET;
                 logOperand(instruction.src1);
-                cout << " src0=";
+                cout << " " << Color::BLUE << "src0=" << Color::RESET;
                 logOperand(instruction.src0);
             }
             cout << endl;

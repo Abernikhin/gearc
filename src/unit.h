@@ -71,7 +71,8 @@ class unit
     int eScope(node, GScope*);
     std::string op(range, bool, bool);
 
-    Operand genExpr(node);
+    Operand genExpr(node, Operand);
+    Instruction mathChoose(range);
     void genStmt(statement*);
     int getVarIndex(std::string);
     int getLabelIndex(std::string);

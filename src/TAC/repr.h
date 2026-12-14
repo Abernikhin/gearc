@@ -18,18 +18,26 @@ enum Instruction {
 };
 
 enum OperandModes {
+    None,
     Digit,
     Variable,
     Address,
     Special
 };
 
+enum SpecialSyms {
+    Result,
+    Argument,
+    b1,
+    b2
+};
+
 struct Operand {
     int data;
     OperandModes mode;
 
-    Operand() {}
-    Operand(int d) : data(d), mode(Digit) {}
+    Operand() : data(0), mode(None) {}
+    Operand(int d) : data(d), mode(None) {}
     Operand(OperandModes m) : data(0), mode(m) {}
     Operand(int d, OperandModes m) : data(d), mode(m) {}
 };
