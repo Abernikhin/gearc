@@ -1,16 +1,28 @@
-def i8::_sub_binary(x: i32) : i32 {
-    
-}
-
-def i8::main() : i8
-{
-    let x : i32 = 0 - 3;
-    let y : i32 = x;
-    i8::main();
-    let z : i8 = i8::main();
-    vdf(x, y, z - 1);
+def main() : i32 {
+    let x = 0;
+    let y = (x + 5) * (x - 5);
+    main(0);
     return 0;
 }
 
-def vdf(x, y, z : i32) {}
+def main(num: i8) : i32 {
+    return 0;
+}
+def main(num: i8) : i8 {
+    return 0;
+}
+def main(num: i8)  {
+    
+}
 
+/*
+main:
+set x, 0 ; inst [Reg, x], [Imm, 0]
+set y, x
+add y, 5
+set t0, x
+sub t0, 5
+mul y, t0
+call main
+ret 0
+*/

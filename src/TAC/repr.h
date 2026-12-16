@@ -1,50 +1,51 @@
 #ifndef C9B1CA8D_F207_4600_AE63_6C8030D2C4A5
 #define C9B1CA8D_F207_4600_AE63_6C8030D2C4A5
 
-enum Instruction {
-    Set,
-    Add,
-    Sub,
-    Mul,
-    Div,
+#include <string>
 
-    Label,
-    Jump,
+enum class Instructions
+{
+    Set, // dst, src
+    Add, // dst, src
+    Sub, // dst, src
+    Mul, // dst, src
+    Div, // dst, src
 
-    Arg,
-    CallInst,
-    Return,
+    call, // addr
 
+    ret, // src
 };
 
-enum OperandModes {
-    None,
-    Digit,
-    Variable,
-    Address,
-    Special
+enum OperandType
+{
+    Reg,
+    Imm,
+    Addr,
+    None
 };
 
-enum SpecialSyms {
-    Result,
-    Argument,
-    b1,
-    b2
-};
-
-struct Operand {
+struct Operand
+{
+    OperandType type;
     int data;
-    OperandModes mode;
 
-    Operand() : data(0), mode(None) {}
-    Operand(int d) : data(d), mode(None) {}
-    Operand(OperandModes m) : data(0), mode(m) {}
-    Operand(int d, OperandModes m) : data(d), mode(m) {}
+    Operand() : type(None) {}
+
+    Operand(OperandType t) : type(t) {}
+
+    Operand(OperandType t, int d) : type(t), data(d) {}
 };
 
-struct inst {
-    Instruction i;
-    Operand dst, src1, src0;
+struct inst
+{
+    Instructions i;
+    Operand dst, src;
+
+    inst(Instructions i, Operand dst, Operand src) : i(i), dst(dst), src(src) {}
+
+    inst(Instructions i, Operand dst) : i(i), dst(dst) {}
+
+    inst(Instructions i) : i(i) {}
 };
 
 #endif /* C9B1CA8D_F207_4600_AE63_6C8030D2C4A5 */

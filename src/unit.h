@@ -37,6 +37,8 @@ class unit
 
     std::vector<std::string> lines;
     int current = 0;
+    bool inBlockComment = false;
+    range blockCommentStart;
 
     std::vector<token> tokens;
     void tokenize();
@@ -68,15 +70,11 @@ class unit
     range getName();
 
     bool aScope(range, std::vector<statement*>, GScope*, int);
-    int eScope(node, GScope*);
+    int eScope(node*, GScope*);
     std::string op(range, bool, bool);
 
-    Operand genExpr(node, Operand);
-    Instruction mathChoose(range);
-    void genStmt(statement*);
-    int getVarIndex(std::string);
-    int getLabelIndex(std::string);
-    int highLabel;
+    int createVar(std::string);
+    int createLabel(std::string);
 };
 
 #endif /* EECECE5D_CBC6_4065_A658_A03D1F41E112 */

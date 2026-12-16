@@ -1,5 +1,6 @@
 #include "parser/parsing.h"
 #include "symantic/analyzing.h"
+#include <algorithm>
 #include <charconv>
 #include <colors.h>
 #include <cstdint>
@@ -18,15 +19,79 @@ void unit::analyze()
         for (const range &part : this->tree[i].path)
             n += this->rangeToString(part) + "::";
         n += this->rangeToString(this->tree[i].name);
+
         symbol f(sType(this->types.getTypeId(
                      this->rangeToString(this->tree[i].dtype.value))),
                  n, true);
+        n += '(';
         for (int j = 0; j < this->tree[i].args.size(); j++)
         {
-            f.args.push_back(sType(this->types.getTypeId(
-                this->rangeToString(this->tree[i].args[j].type.value))));
+            int ct = this->types.getTypeId(
+                this->rangeToString(this->tree[i].args[j].type.value));
+            f.args.push_back(sType(ct));
+            n += this->types.types[ct];
+            if (j > 1)
+                n += ' ';
         }
-        this->globals.append(f);
+        n += ')';
+        f.name = n;
+        if (this->globals.getSym(n, this))
+        {
+            this->fileErrorMessage(this->tree[i].name);
+
+            cout << Color::RESET << "|\t" << Color::BLUE;
+            if (this->tree[i].name.index >= 0 &&
+                this->tree[i].name.index < static_cast<int>(this->lines.size()))
+            {
+                const int lineIndex = this->tree[i].name.index;
+                const int start = std::max(0, this->tree[i].name.start);
+                const int end = std::min(
+                    this->tree[i].name.end,
+                    static_cast<int>(this->lines[lineIndex].length()));
+
+                for (int j = 0; j < start; j++)
+                    cout << this->lines[lineIndex][j];
+                cout << Color::RESET;
+
+                cout << Color::RED;
+                for (int j = start; j < end; j++)
+                    cout << this->lines[lineIndex][j];
+                cout << Color::RESET;
+
+                cout << Color::BLUE;
+                for (int j = end;
+                     j < static_cast<int>(this->lines[lineIndex].length());
+                     j++)
+                    cout << this->lines[lineIndex][j];
+            }
+            cout << Color::RESET;
+
+            cout << endl << "|\t";
+            if (this->tree[i].name.index >= 0 &&
+                this->tree[i].name.index < static_cast<int>(this->lines.size()))
+            {
+                const int lineIndex = this->tree[i].name.index;
+                const int start = std::max(0, this->tree[i].name.start);
+                const int end = std::min(
+                    this->tree[i].name.end,
+                    static_cast<int>(this->lines[lineIndex].length()));
+
+                for (int j = 0; j < start; j++)
+                    cout << ' ';
+
+                cout << Color::RED;
+                for (int j = start; j < end; j++)
+                    cout << '^';
+                cout << Color::RESET;
+            }
+
+            cout << endl
+                 << Color::CYAN << "overloading conflict" << endl
+                 << endl;
+            error = true;
+        }
+        else
+            this->globals.append(f);
     }
 
     for (int i = 0; i < this->tree.size(); i++)
@@ -58,7 +123,7 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
         if (body[i]->type == StmtLet)
         {
             let *l = (let *)body[i];
-            int ct = this->eScope(l->value, &current);
+            int ct = this->eScope(&l->value, &current);
             int lt = this->types.getTypeId(this->rangeToString(l->dtype.value));
             if (lt != 0)
             {
@@ -112,7 +177,7 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
         if (body[i]->type == StmtReturn)
         {
             ret *r = (ret *)body[i];
-            int ct = this->eScope(r->value, &current);
+            int ct = this->eScope(&r->value, &current);
             if (!this->types.compare(ct, rtype))
             {
                 this->fileErrorMessage(r->r.index);
@@ -154,9 +219,10 @@ bool unit::aScope(range fname, vector<statement *> body, GScope *parent,
                 this->error = true;
             }
         }
-        if(body[i]->type == StmtExpr) {
-            expr *e = (expr*)body[i];
-            eScope(e->value, &current);
+        if (body[i]->type == StmtExpr)
+        {
+            expr *e = (expr *)body[i];
+            eScope(&e->value, &current);
         }
     }
     return true;
@@ -190,8 +256,12 @@ std::string unit::op(range data, bool bin = false, bool un = false)
     return result;
 }
 
-int unit::eScope(node e, GScope *parent)
+int unit::eScope(node *eptr, GScope *parent)
 {
+    if (eptr == nullptr)
+        return this->types.getTypeId("undefined");
+    node &e = *eptr;
+
     if (e.type == Factor)
     {
         if (e.srcType == TokenName)
@@ -236,6 +306,20 @@ int unit::eScope(node e, GScope *parent)
         for (const range &part : e.path)
             name += this->rangeToString(part) + "::";
         name += this->rangeToString(e.value);
+        name += '(';
+        vector<int> types;
+        for (int i = 0; i < e.childs.size(); i++)
+        {
+            if (i > 0)
+                name += ' ';
+            node *a = &(e.childs[i]);
+            int ct = this->eScope(a, parent);
+            name += this->types.types[ct];
+            types.push_back(ct);
+        }
+        name += ')';
+
+
         symbol *f = this->globals.getSym(name, this);
         if (f == nullptr || !f->isFunction)
         {
@@ -312,7 +396,8 @@ int unit::eScope(node e, GScope *parent)
         for (int i = 0; i < e.childs.size(); i++)
         {
             node *a = &(e.childs[i]);
-            int ct = this->eScope(e.childs[i], parent);
+            int ct = types[i];
+            name += this->types.types[ct];
             if (!this->types.compare(ct, f->args[i].index))
             {
                 this->fileErrorMessage(e.value.index);
@@ -356,8 +441,10 @@ int unit::eScope(node e, GScope *parent)
     }
     else if (e.type == Binary)
     {
-        int t1 = this->eScope(e.childs[0], parent);
-        int t2 = this->eScope(e.childs[1], parent);
+        if (e.childs.size() != 2)
+            return this->types.getTypeId("undefined");
+        int t1 = this->eScope(&(e.childs[0]), parent);
+        int t2 = this->eScope(&(e.childs[1]), parent);
         string n = this->types.types[t1] + "::" + '_' + this->op(e.value, true);
         symbol *f = this->globals.getSym(n, this);
         if (!f)
@@ -396,6 +483,11 @@ int unit::eScope(node e, GScope *parent)
                  << this->types.types[t1] << Color::RESET << endl
                  << endl;
             error = true;
+            return this->types.getTypeId("undefined");
+        }
+        if (f->args.empty())
+        {
+            this->error = true;
             return this->types.getTypeId("undefined");
         }
         if (!this->types.compare(t2, f->args[0].index))
@@ -445,7 +537,9 @@ int unit::eScope(node e, GScope *parent)
     }
     else if (e.type == Unary)
     {
-        int t1 = this->eScope(e.childs[0], parent);
+        if (e.childs.empty())
+            return this->types.getTypeId("undefined");
+        int t1 = this->eScope(&(e.childs[0]), parent);
         string n =
             this->types.types[t1] + "::" + '_' + this->op(e.value, false, true);
         symbol *f = this->globals.getSym(n, this);

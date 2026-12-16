@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <cctype>
+#include <iostream>
 #include <unit.h>
 
 using namespace std;
@@ -37,14 +38,53 @@ void unit::appendToken(range r)
 void unit::tokenize()
 {
     range buffer = range(this->current);
-    for (int i = 0; i < this->lines[this->current].length(); i++)
+    const string &line = this->lines[this->current];
+    for (int i = 0; i < static_cast<int>(line.length());)
     {
-        char c = this->lines[this->current][i];
+        if (this->inBlockComment)
+        {
+            if (i + 1 < static_cast<int>(line.length()) &&
+                line[i] == '*' && line[i + 1] == '/')
+            {
+                this->inBlockComment = false;
+                i += 2;
+                buffer = range(this->current, i);
+            }
+            else
+            {
+                i++;
+            }
+            continue;
+        }
+
+        char c = line[i];
+        if (c == '/' && i + 1 < static_cast<int>(line.length()))
+        {
+            if (line[i + 1] == '/')
+            {
+                if (!buffer.empty())
+                    this->appendToken(buffer);
+                buffer = range(this->current, i + 2);
+                break;
+            }
+            if (line[i + 1] == '*')
+            {
+                if (!buffer.empty())
+                    this->appendToken(buffer);
+                this->inBlockComment = true;
+                this->blockCommentStart = range(this->current, i, i + 2);
+                i += 2;
+                buffer = range(this->current, i);
+                continue;
+            }
+        }
+
         if (isspace(c))
         {
             if (!buffer.empty())
                 this->appendToken(buffer);
-            buffer = range(this->current, i + 1);
+            i++;
+            buffer = range(this->current, i);
             continue;
         }
         if (c == '(')
@@ -54,6 +94,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenOpen, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == ')')
@@ -63,6 +104,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenClose, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == '{')
@@ -72,6 +114,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenBegin, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == '}')
@@ -81,6 +124,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenEnd, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == ':')
@@ -101,6 +145,7 @@ void unit::tokenize()
                 this->tokens.push_back(
                     token(TokenColon, range(this->current, i, i + 1)));
             }
+            i++;
             continue;
         }
         if (c == ';')
@@ -110,6 +155,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenSemicolon, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == ',')
@@ -119,6 +165,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenComma, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == '=')
@@ -128,6 +175,7 @@ void unit::tokenize()
             buffer = range(this->current, i + 1);
             this->tokens.push_back(
                 token(TokenAssign, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         if (c == '+' || c == '-' || c == '*' || c == '/')
@@ -146,14 +194,25 @@ void unit::tokenize()
 
             this->tokens.push_back(
                 token(type, range(this->current, i, i + 1)));
+            i++;
             continue;
         }
         else
         {
             ++buffer;
+            i++;
         }
     }
-    if (!buffer.empty())
+    if (!this->inBlockComment && !buffer.empty())
         this->appendToken(buffer);
+
+    if (this->inBlockComment &&
+        this->current + 1 == static_cast<int>(this->lines.size()))
+    {
+        this->fileErrorMessage(this->blockCommentStart);
+        cout << "unterminated block comment" << endl << endl;
+        this->error = true;
+    }
+
     this->current++;
 }
